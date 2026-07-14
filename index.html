@@ -478,7 +478,7 @@ document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 /* =========================================================================
    🔊 TTS ENGINE — 跨设备稳定版
    ========================================================================= */
-const VOICE={enabled:false,synth:window.speechSynthesis||null,voices:[],chosen:null,queue:[],speaking:false,currentBtn:null,
+const VOICE={enabled:false,synth:window.speechSynthesis||null,voices:[],chosen:null,queue:[],speaking:false,currentBtn:null,ua:navigator.userAgent,isSafari:/Safari/.test(navigator.userAgent)&&!/Chrome/.test(navigator.userAgent),isMac:/Mac/.test(navigator.userAgent),
   scripts:{
     'm0':'欢迎来到高一数学第一课，集合的概念与表示。我们先看一场收纳表演。屏幕上散落着苹果、橘子、香蕉、葡萄，各自独立。当我们用一道光圈把它们归拢在一起，这群物体就成了一个整体。这就是集合的本质：把一些确定的对象放在一起，组成一个整体。',
     'm1':'概念一，集合与元素。把一些能够确定的、不同的对象看成一个整体，这个整体就叫做集合，简称集。集合中的每个对象，叫做元素。最关键的一个词是确定。给定任何一个对象，你必须能明确判断它到底在还是不在这个集合里，模棱两可的不算。比如，长得帅的同学，不能构成集合；而身高超过一米七五的同学，可以。',
@@ -492,32 +492,62 @@ const VOICE={enabled:false,synth:window.speechSynthesis||null,voices:[],chosen:n
     'bridge':'今天我们学完了集合的概念与表示，包括六个核心知识点。恭喜完成第一天！明天进入第二天，集合间的基本关系，学习子集、真子集、空集，用韦恩图直观感受谁装在谁里面。'
   }};
 
-function loadVoices(){try{VOICE.voices=VOICE.synth.getVoices()||[];pickBestVoice();checkVoiceAvailability();}catch(e){console.warn('语音加载失败',e);}}
+/* 加载语音列表（部分浏览器需异步触发多次） */
+function loadVoices(){
+  try{
+    VOICE.voices=VOICE.synth.getVoices()||[];
+    if(VOICE.voices.length) pickBestVoice();
+    checkVoiceAvailability();
+  }catch(e){console.warn('语音加载失败',e);}
+}
+/* 选最佳中文音色：按"自然度/音色名"分级匹配 */
 function pickBestVoice(){
   if(!VOICE.voices.length)return;
   const all=VOICE.voices;
-  const prefer=[
-    v=>/Tingting|Ting-Ting|Sin-ji|Mei-Jia|Li-mu|Yaoyao|Huihui|Kangkang|Yunxi|Yunyang/i.test(v.name)&&/zh|cmn/i.test(v.lang),
-    v=>/Tingting|Ting-Ting/i.test(v.name),
-    v=>/^zh/i.test(v.lang),
-    v=>/cmn|chinese|中文/i.test(v.lang+v.name)
+  const isZh=v=>/^zh/i.test(v.lang)||/cmn|chinese|中文/i.test(v.lang+v.name);
+  const zhVoices=all.filter(isZh);
+  if(!zhVoices.length){VOICE.chosen=null;return;}
+  /* 优先级：Apple 婷婷 > 微软晓晓/云希 > 微软 Huihui/Yaoyao > Google 中文 > 任意中文 */
+  const tiers=[
+    /Tingting|Ting-Ting/i,                              // Apple 婷婷（Mac/iOS 最佳）
+    /Xiaoxiao|Yunxi|Yunyang|Yaoyao/i,                   // 微软神经网络音色（极自然）
+    /Huihui|Kangkang|Hanhan|Yaoyao/i,                    // 微软桌面音色
+    /Google.*中文|Google.*\(Mandarin/i,                   // Google 在线中文
+    /^zh/i                                               // 任意中文
   ];
-  for(const t of prefer){const f=all.find(t);if(f){VOICE.chosen=f;return;}}
-  VOICE.chosen=all[0];
+  for(const re of tiers){
+    const found=zhVoices.find(v=>re.test(v.name));
+    if(found){VOICE.chosen=found;VOICE.voiceQuality=re===tiers[0]||re===tiers[1]?'high':(re===tiers[2]||re===tiers[3]?'mid':'low');return;}
+  }
+  VOICE.chosen=zhVoices[0];VOICE.voiceQuality='low';
 }
 function checkVoiceAvailability(){
   const warn=document.getElementById('voiceWarn');
-  if(!VOICE.synth){warn.textContent='⚠️ 当前浏览器不支持语音朗读功能，但你仍可正常学习所有文字与动画内容。';warn.classList.add('show');return;}
-  const zh=VOICE.voices.filter(v=>/^zh/i.test(v.lang)||/cmn|chinese/i.test(v.lang+v.name));
+  if(!warn)return;
+  if(!VOICE.synth){warn.innerHTML='⚠️ 当前浏览器不支持语音朗读，但文字与动画内容完全正常。';warn.classList.add('show');return;}
+  const zh=VOICE.voices.filter(v=>/^zh/i.test(v.lang)||/cmn|chinese|中文/i.test(v.lang+v.name));
   if(VOICE.voices.length>0&&zh.length===0){
-    warn.innerHTML='🔊 语音已就绪，但当前设备<b>缺少中文语音包</b>。朗读会用英文音色念中文，效果不佳。<br>📱 <b>安卓</b>：设置→语言→文字转语音引擎→安装中文语音　|　🍎 <b>苹果</b>：设置→辅助功能→朗读内容→声音→中文（已预装婷婷）';
+    warn.innerHTML='🔊 设备暂无中文语音包，朗读效果可能不佳。<br>🍎 <b>Mac</b>：系统设置→辅助功能→朗读内容→声音→添加「中文-婷婷」（推荐，最自然）<br>🪟 <b>Windows</b>：设置→时间和语言→语音→添加「中文」语音<br>📱 <b>手机</b>：设置→通用→辅助功能→朗读内容→声音→中文';
     warn.classList.add('show');
   }else{
-    warn.classList.remove('show');
+    /* 若用的是低质量音色，提示可用 Safari 获得更好效果 */
+    if(VOICE.voiceQuality==='low' && !VOICE.isSafari && VOICE.isMac){
+      warn.innerHTML='💡 想要更自然的语音？<b>用 Safari 打开本页面</b>可调用 macOS「婷婷」音色（推荐）。当前音色可用但偏机械。';
+      warn.classList.add('show');
+    }else{
+      warn.classList.remove('show');
+    }
   }
 }
-if('speechSynthesis' in window){loadVoices();VOICE.synthesis.onvoiceschanged=loadVoices;setTimeout(loadVoices,500);setTimeout(loadVoices,1500);}
-else checkVoiceAvailability();
+if('speechSynthesis' in window && VOICE.synth){
+  try{
+    loadVoices();
+    VOICE.synth.onvoiceschanged=loadVoices;
+    setTimeout(loadVoices,300);
+    setTimeout(loadVoices,1000);
+    setTimeout(loadVoices,2500);
+  }catch(e){console.warn('语音初始化异常:',e);}
+}else checkVoiceAvailability();
 
 function verbalize(t){return t.replace(/∈/g,'属于').replace(/∉/g,'不属于').replace(/∅/g,'空集').replace(/⊆/g,'包含于').replace(/⊇/g,'包含').replace(/≠/g,'不等于').replace(/≤/g,'小于等于').replace(/≥/g,'大于等于').replace(/±/g,'正负').replace(/√/g,'根号').replace(/ℕ/g,'大写N').replace(/ℤ/g,'大写Z').replace(/ℚ/g,'大写Q').replace(/ℝ/g,'大写R').replace(/²/g,'的平方').replace(/[{}]/g,'').replace(/[│|｜]/g,'，满足，').replace(/[✓✔]/g,'正确').replace(/[✗✘]/g,'错误').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').replace(/\s+/g,' ').trim();}
 function chunkText(text){
@@ -531,7 +561,11 @@ function chunkText(text){
 function speakChunk(){if(VOICE.queue.length===0){VOICE.speaking=false;setSpeakingVisual(false);return;}
   try{const text=VOICE.queue.shift();const u=new SpeechSynthesisUtterance(text);
     if(VOICE.chosen){u.voice=VOICE.chosen;u.lang=VOICE.chosen.lang||'zh-CN';}else u.lang='zh-CN';
-    u.rate=0.95;u.pitch=1.02;u.volume=1;
+    /* 按音色质量分级调参：高质量音色用更自然的中速，低质量音色稍快减少机械感 */
+    if(VOICE.voiceQuality==='high'){u.rate=0.98;u.pitch=1.0;}
+    else if(VOICE.voiceQuality==='mid'){u.rate=0.95;u.pitch=1.02;}
+    else{u.rate=1.0;u.pitch=1.05;}
+    u.volume=1;
     u.onend=()=>{if(VOICE.enabled)speakChunk();};
     u.onerror=()=>{if(VOICE.enabled)speakChunk();};
     VOICE.synth.speak(u);
@@ -566,131 +600,169 @@ document.getElementById('voiceToggle').addEventListener('click',()=>toggleVoice(
 window.addEventListener('beforeunload',()=>{try{VOICE.synth.cancel();}catch(e){}});
 
 /* =========================================================================
-   ANIMATIONS
+   ANIMATIONS — 重构版：稳定可复用引擎
    ========================================================================= */
-function getCtx(id){const c=document.getElementById(id);const dpr=window.devicePixelRatio||1;const r=c.getBoundingClientRect();c.width=r.width*dpr;c.height=r.height*dpr;const ctx=c.getContext('2d');ctx.scale(dpr,dpr);return{ctx,w:r.width,h:r.height};}
+/* 每个画布只初始化一次尺寸，避免每帧重置导致闪烁/卡死 */
+const canvasCache={};
+function setupCanvas(id){
+  const c=document.getElementById(id);
+  if(!c) return null;
+  /* 命中缓存则直接返回，不重复设置尺寸 */
+  if(canvasCache[id] && canvasCache[id].w>0) return canvasCache[id];
+  const r=c.getBoundingClientRect();
+  const w=Math.max(r.width,200), h=Math.max(r.height,200);
+  const dpr=Math.min(window.devicePixelRatio||1, 2); /* 限制DPR防爆内存 */
+  c.width=w*dpr; c.height=h*dpr;
+  const ctx=c.getContext('2d');
+  ctx.scale(dpr,dpr);
+  /* 确保后续 fillRect 等用 CSS 像素坐标 */
+  canvasCache[id]={c,ctx,w,h,dpr};
+  return canvasCache[id];
+}
+/* 通用背景清除 */
+function clearStage(o){o.ctx.fillStyle='#0a1120';o.ctx.fillRect(0,0,o.w,o.h);}
+/* 通用动画启动器：防重复、防抖 */
+const animState={}; /* id -> {raf, running} */
+function startAnim(id, drawFn){
+  if(animState[id]&&animState[id].raf) cancelAnimationFrame(animState[id].raf);
+  let t=0;
+  animState[id]={raf:0,running:true};
+  function loop(){
+    t++;
+    const cont=drawFn(t);
+    if(cont && animState[id].running){ animState[id].raf=requestAnimationFrame(loop); }
+    else { animState[id].running=false; }
+  }
+  loop();
+  return ()=>{ animState[id].running=false; if(animState[id].raf)cancelAnimationFrame(animState[id].raf); };
+}
 
 /* ===== Intro ===== */
-let introAnim=null;
-function resetIntro(){if(introAnim)cancelAnimationFrame(introAnim);const{ctx,w,h}=getCtx('introCanvas');drawIntroInit(ctx,w,h);}
-function drawIntroInit(ctx,w,h){ctx.fillStyle='#0a1120';ctx.fillRect(0,0,w,h);FRUITS.forEach((f,i)=>{const x=40+(i%4)*(w-80)/3+(Math.random()*30-15);const y=h/2+Math.sin(i)*30;ctx.font='40px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(f.e,x,y);});}
 const FRUITS=[{e:'🍎'},{e:'🍊'},{e:'🍌'},{e:'🍇'}];
-function playIntro(){if(introAnim)cancelAnimationFrame(introAnim);const{ctx,w,h}=getCtx('introCanvas');const cx=w/2,cy=h/2,R=Math.min(w,h)/2-30;
-  const parts=FRUITS.map((f,i)=>({e:f.e,x:40+(i%4)*(w-80)/3+(Math.random()*30-15),y:h/2+Math.sin(i)*30,tx:cx+Math.cos(i/4*Math.PI*2-Math.PI/2)*(R-10),ty:cy+Math.sin(i/4*Math.PI*2-Math.PI/2)*(R-10)}));
-  let t=0;const dur=70;
-  function frame(){t++;ctx.fillStyle='rgba(10,17,32,0.25)';ctx.fillRect(0,0,w,h);
-    const p=Math.min(1,t/dur);
-    // glow ring
-    ctx.strokeStyle=`rgba(74,216,255,${0.15+0.6*p})`;ctx.lineWidth=2+Math.sin(t*0.1)*1;
-    ctx.beginPath();ctx.ellipse(cx,cy,R*p,R*p*0.7,0,0,Math.PI*2);ctx.stroke();
-    ctx.setLineDash([6,6]);ctx.strokeStyle=`rgba(124,92,255,${0.3*p})`;ctx.beginPath();ctx.ellipse(cx,cy,R*p*1.1,R*p*0.8,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
-    if(p>0.6){ctx.fillStyle=`rgba(255,255,255,${(p-0.6)/0.4})`;ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText('A = { 🍎, 🍊, 🍌, 🍇 }',cx,cy);}
-    parts.forEach(pt=>{pt.x+=(pt.tx-pt.x)*0.08;pt.y+=(pt.ty-pt.y)*0.08;ctx.font='36px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(pt.e,pt.x,pt.y);});
-    if(t<dur)introAnim=requestAnimationFrame(frame);else markModule('m0');
-  }
-  frame();
+function resetIntro(){
+  const o=setupCanvas('introCanvas');if(!o)return;
+  clearStage(o);
+  FRUITS.forEach((f,i)=>{const x=40+(i%4)*(o.w-80)/3;const y=o.h/2+Math.sin(i)*30;o.ctx.font='40px serif';o.ctx.textAlign='center';o.ctx.textBaseline='middle';o.ctx.fillText(f.e,x,y);});
 }
-window.addEventListener('load',()=>resetIntro());
+function playIntro(){
+  const o=setupCanvas('introCanvas');if(!o)return;
+  const cx=o.w/2,cy=o.h/2,R=Math.min(o.w,o.h)/2-30;
+  const parts=FRUITS.map((f,i)=>({e:f.e,x:40+(i%4)*(o.w-80)/3,y:o.h/2+Math.sin(i)*30,tx:cx+Math.cos(i/4*Math.PI*2-Math.PI/2)*(R-10),ty:cy+Math.sin(i/4*Math.PI*2-Math.PI/2)*(R-10)}));
+  const dur=70;
+  startAnim('intro',(t)=>{
+    o.ctx.fillStyle='rgba(10,17,32,0.25)';o.ctx.fillRect(0,0,o.w,o.h);
+    const p=Math.min(1,t/dur);
+    o.ctx.strokeStyle=`rgba(74,216,255,${0.15+0.6*p})`;o.ctx.lineWidth=2+Math.sin(t*0.1)*1;
+    o.ctx.beginPath();o.ctx.ellipse(cx,cy,R*p,R*p*0.7,0,0,Math.PI*2);o.ctx.stroke();
+    o.ctx.setLineDash([6,6]);o.ctx.strokeStyle=`rgba(124,92,255,${0.3*p})`;o.ctx.beginPath();o.ctx.ellipse(cx,cy,R*p*1.1,R*p*0.8,0,0,Math.PI*2);o.ctx.stroke();o.ctx.setLineDash([]);
+    if(p>0.6){o.ctx.fillStyle=`rgba(255,255,255,${(p-0.6)/0.4})`;o.ctx.font='bold 14px sans-serif';o.ctx.textAlign='center';o.ctx.fillText('A = { 🍎, 🍊, 🍌, 🍇 }',cx,cy);}
+    parts.forEach(pt=>{pt.x+=(pt.tx-pt.x)*0.08;pt.y+=(pt.ty-pt.y)*0.08;o.ctx.font='36px serif';o.ctx.textAlign='center';o.ctx.textBaseline='middle';o.ctx.fillText(pt.e,pt.x,pt.y);});
+    if(t>=dur){markModule('m0');return false;}
+    return true;
+  });
+}
 
 /* ===== C1: concept formation ===== */
-let c1Anim=null;
-function resetC1(){if(c1Anim)cancelAnimationFrame(c1Anim);const{ctx,w,h}=getCtx('c1Canvas');ctx.fillStyle='#0a1120';ctx.fillRect(0,0,w,h);ctx.fillStyle='#93a3c4';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('点「播放动画」',w/2,h/2);}
-function playC1(){if(c1Anim)cancelAnimationFrame(c1Anim);const{ctx,w,h}=getCtx('c1Canvas');let t=0;
-  function frame(){t++;ctx.fillStyle='rgba(10,17,32,0.2)';ctx.fillRect(0,0,w,h);const cx=w/2,cy=h/2;
-    // step 1: scattered objects appear
-    const objs=[{l:'🍎',x:w*0.2,y:h*0.3},{l:'📐',x:w*0.7,y:h*0.25},{l:'📚',x:w*0.3,y:h*0.7},{l:'✏️',x:w*0.75,y:h*0.65}];
-    objs.forEach((o,i)=>{const appear=Math.min(1,Math.max(0,(t-i*8)/15));ctx.globalAlpha=appear;ctx.font='30px serif';ctx.textAlign='center';ctx.fillText(o.l,o.x,o.y);ctx.globalAlpha=1;});
-    // step 2: arrow / brace forms
-    if(t>30){const p=Math.min(1,(t-30)/25);ctx.strokeStyle=`rgba(74,216,255,${p*0.6})`;ctx.lineWidth=2;
-      // draw curly brace gathering
-      ctx.beginPath();ctx.moveTo(w*0.1,h*0.15);ctx.bezierCurveTo(w*0.1,h*0.5,w*0.1,h*0.85,w*0.5,h*0.88);ctx.stroke();
-      ctx.beginPath();ctx.moveTo(w*0.9,h*0.15);ctx.bezierCurveTo(w*0.9,h*0.5,w*0.9,h*0.85,w*0.5,h*0.88);ctx.stroke();
+function resetC1(){const o=setupCanvas('c1Canvas');if(!o)return;clearStage(o);o.ctx.fillStyle='#93a3c4';o.ctx.font='13px sans-serif';o.ctx.textAlign='center';o.ctx.fillText('点「播放动画」',o.w/2,o.h/2);}
+function playC1(){
+  const o=setupCanvas('c1Canvas');if(!o)return;
+  startAnim('c1',(t)=>{
+    o.ctx.fillStyle='rgba(10,17,32,0.2)';o.ctx.fillRect(0,0,o.w,o.h);
+    const cx=o.w/2,cy=o.h/2;
+    const objs=[{l:'🍎',x:o.w*0.2,y:o.h*0.3},{l:'📐',x:o.w*0.7,y:o.h*0.25},{l:'📚',x:o.w*0.3,y:o.h*0.7},{l:'✏️',x:o.w*0.75,y:o.h*0.65}];
+    objs.forEach((ob,i)=>{const appear=Math.min(1,Math.max(0,(t-i*8)/15));o.ctx.globalAlpha=appear;o.ctx.font='30px serif';o.ctx.textAlign='center';o.ctx.fillText(ob.l,ob.x,ob.y);o.ctx.globalAlpha=1;});
+    if(t>30){const p=Math.min(1,(t-30)/25);o.ctx.strokeStyle=`rgba(74,216,255,${p*0.6})`;o.ctx.lineWidth=2;
+      o.ctx.beginPath();o.ctx.moveTo(o.w*0.1,o.h*0.15);o.ctx.bezierCurveTo(o.w*0.1,o.h*0.5,o.w*0.1,o.h*0.85,o.w*0.5,o.h*0.88);o.ctx.stroke();
+      o.ctx.beginPath();o.ctx.moveTo(o.w*0.9,o.h*0.15);o.ctx.bezierCurveTo(o.w*0.9,o.h*0.5,o.w*0.9,o.h*0.85,o.w*0.5,o.h*0.88);o.ctx.stroke();
     }
-    // step 3: label "集合"
-    if(t>55){const p=Math.min(1,(t-55)/20);ctx.globalAlpha=p;ctx.fillStyle='#4ad8ff';ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillText('这些对象的全体 = 集合',cx,h*0.92);ctx.globalAlpha=1;}
-    if(t>65){ctx.fillStyle='#ffd166';ctx.font='bold 22px sans-serif';ctx.fillText('集合 A',cx,cy);}
-    if(t<90)c1Anim=requestAnimationFrame(frame);else markModule('m1');
-  }
-  frame();
+    if(t>55){const p=Math.min(1,(t-55)/20);o.ctx.globalAlpha=p;o.ctx.fillStyle='#4ad8ff';o.ctx.font='bold 18px sans-serif';o.ctx.textAlign='center';o.ctx.fillText('这些对象的全体 = 集合',cx,o.h*0.92);o.ctx.globalAlpha=1;}
+    if(t>65){o.ctx.fillStyle='#ffd166';o.ctx.font='bold 22px sans-serif';o.ctx.fillText('集合 A',cx,cy);}
+    if(t>=90){markModule('m1');return false;}
+    return true;
+  });
 }
 
 /* ===== C2: three properties ===== */
-let c2Anim=null;
 const C2_TEXT={'确定性':`<h3>确定性 <span class="tag">判断标准唯一</span></h3><p>「个子高的同学」<b>不能</b>构成集合（"高"无标准）。但「身高>1.75m的同学」<b>可以</b> ✅。</p>`,'互异性':`<h3>互异性 <span class="tag">不重复</span></h3><p>同一元素只出现一次。{1,1,2} = {1,2}。求参数题务必检验元素是否两两不同。</p>`,'无序性':`<h3>无序性 <span class="tag">不排队</span></h3><p>{1,2,3}、{3,2,1}、{2,1,3} 是<b>同一个</b>集合。判等只看元素是否相同。</p>`};
-function playC2(type){if(c2Anim)cancelAnimationFrame(c2Anim);document.getElementById('propText').innerHTML=C2_TEXT[type];document.querySelectorAll('#m2 .stage-ctrl button').forEach(b=>b.classList.toggle('active',b.textContent===type));const{ctx,w,h}=getCtx('c2Canvas');const cx=w/2,cy=h/2;let t=0;
-  function frame(){t++;ctx.fillStyle='#0a1120';ctx.fillRect(0,0,w,h);ctx.strokeStyle='rgba(74,216,255,.4)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(cx,cy,90,55,0,0,Math.PI*2);ctx.stroke();ctx.font='14px sans-serif';ctx.fillStyle='#4ad8ff';ctx.textAlign='center';ctx.fillText('A',cx,cy-70);
-    if(type==='确定性'){const items=[{e:'1.78m同学',ok:true},{e:'「高个子」',ok:false}];items.forEach((it,i)=>{ctx.font='13px sans-serif';ctx.textAlign='center';if(it.ok){ctx.fillStyle=t>30?'#4ade80':'#fff';ctx.fillText(it.e,cx-50,cy);if(t>30){ctx.fillStyle='#4ade80';ctx.font='11px sans-serif';ctx.fillText('∈ A ✓',cx-50,cy+20);}}else{ctx.fillStyle='#ff6b6b';ctx.fillText(it.e+'  ？无法判断',cx+70,cy);ctx.font='11px sans-serif';ctx.fillText('∉ A',cx+70,cy+20);}});}
-    else if(type==='互异性'){const dup=[1,1,2];dup.forEach((n,i)=>{const x=cx-60+i*50;const isDup=i===1;const fade=isDup?Math.max(0,1-t/40):1;ctx.globalAlpha=fade;ctx.fillStyle=isDup?'#ff6b6b':'#4ade80';ctx.font='24px serif';ctx.textAlign='center';ctx.fillText(n,x,cy);ctx.globalAlpha=1;});if(t>40){ctx.fillStyle='#ffd166';ctx.font='12px sans-serif';ctx.fillText('= { 1, 2 }',cx+90,cy);}}
-    else if(type==='无序性'){const orders=[[1,2,3],[3,1,2],[2,3,1]];orders.forEach((arr,i)=>{const y=cy-40+i*40;const reveal=Math.min(1,Math.max(0,(t-i*15)/25));ctx.globalAlpha=reveal;ctx.font='20px serif';ctx.textAlign='center';ctx.fillStyle='#7c5cff';ctx.fillText('{ '+arr.join(', ')+' }',cx,y);if(i===orders.length-1&&reveal===1){ctx.fillStyle='#4ade80';ctx.font='11px sans-serif';ctx.fillText('都是同一个集合 ✓',cx,y+22);}ctx.globalAlpha=1;});}
-    if(t<90)c2Anim=requestAnimationFrame(frame);else markModule('m2');
-  }
-  frame();
+function playC2(type){
+  const o=setupCanvas('c2Canvas');if(!o)return;
+  document.getElementById('propText').innerHTML=C2_TEXT[type];
+  document.querySelectorAll('#m2 .stage-ctrl button').forEach(b=>b.classList.toggle('active',b.textContent===type));
+  const cx=o.w/2,cy=o.h/2;
+  startAnim('c2',(t)=>{
+    clearStage(o);
+    o.ctx.strokeStyle='rgba(74,216,255,.4)';o.ctx.lineWidth=2;o.ctx.beginPath();o.ctx.ellipse(cx,cy,90,55,0,0,Math.PI*2);o.ctx.stroke();
+    o.ctx.font='14px sans-serif';o.ctx.fillStyle='#4ad8ff';o.ctx.textAlign='center';o.ctx.fillText('A',cx,cy-70);
+    if(type==='确定性'){const items=[{e:'1.78m同学',ok:true},{e:'「高个子」',ok:false}];items.forEach((it)=>{o.ctx.font='13px sans-serif';o.ctx.textAlign='center';if(it.ok){o.ctx.fillStyle=t>30?'#4ade80':'#fff';o.ctx.fillText(it.e,cx-50,cy);if(t>30){o.ctx.fillStyle='#4ade80';o.ctx.font='11px sans-serif';o.ctx.fillText('∈ A ✓',cx-50,cy+20);}}else{o.ctx.fillStyle='#ff6b6b';o.ctx.fillText(it.e+'  ？无法判断',cx+70,cy);o.ctx.font='11px sans-serif';o.ctx.fillText('∉ A',cx+70,cy+20);}});}
+    else if(type==='互异性'){const dup=[1,1,2];dup.forEach((n,i)=>{const x=cx-60+i*50;const isDup=i===1;const fade=isDup?Math.max(0,1-t/40):1;o.ctx.globalAlpha=fade;o.ctx.fillStyle=isDup?'#ff6b6b':'#4ade80';o.ctx.font='24px serif';o.ctx.textAlign='center';o.ctx.fillText(n,x,cy);o.ctx.globalAlpha=1;});if(t>40){o.ctx.fillStyle='#ffd166';o.ctx.font='12px sans-serif';o.ctx.fillText('= { 1, 2 }',cx+90,cy);}}
+    else if(type==='无序性'){const orders=[[1,2,3],[3,1,2],[2,3,1]];orders.forEach((arr,i)=>{const y=cy-40+i*40;const reveal=Math.min(1,Math.max(0,(t-i*15)/25));o.ctx.globalAlpha=reveal;o.ctx.font='20px serif';o.ctx.textAlign='center';o.ctx.fillStyle='#7c5cff';o.ctx.fillText('{ '+arr.join(', ')+' }',cx,y);if(i===orders.length-1&&reveal===1){o.ctx.fillStyle='#4ade80';o.ctx.font='11px sans-serif';o.ctx.fillText('都是同一个集合 ✓',cx,y+22);}o.ctx.globalAlpha=1;});}
+    if(t>=90){markModule('m2');return false;}
+    return true;
+  });
 }
 
-/* ===== C3: belong & number sets ===== */
-let c3Anim=null;
-function playC3(){if(c3Anim)cancelAnimationFrame(c3Anim);const{ctx,w,h}=getCtx('c3Canvas');let t=0;
-  function frame(){t++;ctx.fillStyle='#0a1120';ctx.fillRect(0,0,w,h);const cx=w/2,cy=h/2;
-    // draw set ellipse
-    ctx.strokeStyle='rgba(74,216,255,.4)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(cx,cy,80,50,0,0,Math.PI*2);ctx.stroke();
-    ctx.fillStyle='#4ad8ff';ctx.font='13px sans-serif';ctx.textAlign='center';ctx.fillText('A={1,3,5}',cx,cy-70);
-    // elements inside
-    [1,3,5].forEach((n,i)=>{const x=cx-30+i*30;ctx.fillStyle='#4ade80';ctx.font='18px serif';ctx.fillText(n,x,cy);});
-    // candidate a=3 flying in
-    const fly3=Math.min(1,t/25);const startX=w*0.1;ctx.globalAlpha=fly3;ctx.fillStyle='#ffd166';ctx.font='18px serif';ctx.fillText('3?',startX+(cx-startX)*fly3,cy);ctx.globalAlpha=1;
-    if(t>25){ctx.fillStyle='#4ade80';ctx.font='bold 14px sans-serif';ctx.fillText('3 ∈ A',cx,cy+60);}
-    // candidate 2
-    const fly2=Math.min(1,Math.max(0,(t-40)/25));if(fly2>0){ctx.globalAlpha=fly2;ctx.fillStyle='#ff6b6b';ctx.font='18px serif';const sx=w*0.9;ctx.fillText('2?',sx+(cx-sx)*fly2,cy-50);ctx.globalAlpha=1;if(t>65){ctx.fillStyle='#ff6b6b';ctx.font='bold 14px sans-serif';ctx.fillText('2 ∉ A',cx,cy+80);}}
-    if(t<95)c3Anim=requestAnimationFrame(frame);else markModule('m3');
-  }
-  frame();
+/* ===== C3: belong ===== */
+function playC3(){
+  const o=setupCanvas('c3Canvas');if(!o)return;
+  const cx=o.w/2,cy=o.h/2;
+  startAnim('c3',(t)=>{
+    clearStage(o);
+    o.ctx.strokeStyle='rgba(74,216,255,.4)';o.ctx.lineWidth=2;o.ctx.beginPath();o.ctx.ellipse(cx,cy,80,50,0,0,Math.PI*2);o.ctx.stroke();
+    o.ctx.fillStyle='#4ad8ff';o.ctx.font='13px sans-serif';o.ctx.textAlign='center';o.ctx.fillText('A={1,3,5}',cx,cy-70);
+    [1,3,5].forEach((n,i)=>{const x=cx-30+i*30;o.ctx.fillStyle='#4ade80';o.ctx.font='18px serif';o.ctx.fillText(n,x,cy);});
+    const fly3=Math.min(1,t/25);const startX=o.w*0.1;o.ctx.globalAlpha=fly3;o.ctx.fillStyle='#ffd166';o.ctx.font='18px serif';o.ctx.fillText('3?',startX+(cx-startX)*fly3,cy);o.ctx.globalAlpha=1;
+    if(t>25){o.ctx.fillStyle='#4ade80';o.ctx.font='bold 14px sans-serif';o.ctx.fillText('3 ∈ A',cx,cy+60);}
+    const fly2=Math.min(1,Math.max(0,(t-40)/25));if(fly2>0){o.ctx.globalAlpha=fly2;o.ctx.fillStyle='#ff6b6b';o.ctx.font='18px serif';const sx=o.w*0.9;o.ctx.fillText('2?',sx+(cx-sx)*fly2,cy-50);o.ctx.globalAlpha=1;if(t>65){o.ctx.fillStyle='#ff6b6b';o.ctx.font='bold 14px sans-serif';o.ctx.fillText('2 ∉ A',cx,cy+80);}}
+    if(t>=95){markModule('m3');return false;}
+    return true;
+  });
 }
 
 /* ===== C4: representation ===== */
-let c4Anim=null;
-function playC4(type){if(c4Anim)cancelAnimationFrame(c4Anim);document.querySelectorAll('#m4 .stage-ctrl button').forEach(b=>b.classList.toggle('active',b.textContent===type||(type==='转换'&&b.textContent==='互转')));const{ctx,w,h}=getCtx('c4Canvas');let t=0;
-  function frame(){t++;ctx.fillStyle='#0a1120';ctx.fillRect(0,0,w,h);const cx=w/2,cy=h/2;
-    if(type==='列举'){const elems=[2,4,6,8];elems.forEach((n,i)=>{const reveal=Math.min(1,Math.max(0,(t-i*18)/20));if(reveal<=0)return;ctx.globalAlpha=reveal;ctx.font='22px serif';ctx.fillStyle='#ffd166';ctx.textAlign='center';ctx.fillText(n,cx-60+i*40,cy);ctx.globalAlpha=1;});if(t>elems.length*18+20){ctx.fillStyle='#4ade80';ctx.font='13px sans-serif';ctx.fillText('A = { 2, 4, 6, 8 }（列举法）',cx,cy+45);}}
-    else if(type==='描述'){const p=Math.min(1,t/40);ctx.globalAlpha=p;ctx.fillStyle='#fff';ctx.font='18px serif';ctx.fillText('{ x ∈ ℤ',cx-60,cy-5);ctx.fillStyle='#7c5cff';ctx.fillText('│',cx-5,cy-5);ctx.fillStyle='#fff';ctx.fillText('0 < x < 5 }',cx+55,cy-5);ctx.globalAlpha=1;if(t>50){ctx.fillStyle='#4ade80';ctx.font='13px sans-serif';ctx.fillText('描述法：{ 元素 │ 条件 }',cx,cy+35);}}
-    else{const p=Math.min(1,t/30);ctx.globalAlpha=p;ctx.fillStyle='#fff';ctx.font='16px serif';ctx.fillText('{ x∈ℤ | 0<x<5 }',cx-90,cy);ctx.globalAlpha=1;if(t>35){const p2=Math.min(1,(t-35)/20);ctx.globalAlpha=p2;ctx.fillStyle='#7c5cff';ctx.font='20px serif';ctx.fillText('→',cx,cy);ctx.globalAlpha=1;}if(t>50){ctx.fillStyle='#4ade80';ctx.font='16px serif';ctx.fillText('{ 1,2,3,4 }',cx+100,cy);}if(t>70){ctx.fillStyle='#ffd166';ctx.font='12px sans-serif';ctx.fillText('描述法 ⟺ 列举法（可互转）',cx,cy+45);}}
-    if(t<110)c4Anim=requestAnimationFrame(frame);else markModule('m4');
-  }
-  frame();
+function playC4(type){
+  const o=setupCanvas('c4Canvas');if(!o)return;
+  document.querySelectorAll('#m4 .stage-ctrl button').forEach(b=>b.classList.toggle('active',b.textContent===type||(type==='转换'&&b.textContent==='互转')));
+  const cx=o.w/2,cy=o.h/2;
+  startAnim('c4',(t)=>{
+    clearStage(o);
+    if(type==='列举'){const elems=[2,4,6,8];elems.forEach((n,i)=>{const reveal=Math.min(1,Math.max(0,(t-i*18)/20));if(reveal<=0)return;o.ctx.globalAlpha=reveal;o.ctx.font='22px serif';o.ctx.fillStyle='#ffd166';o.ctx.textAlign='center';o.ctx.fillText(n,cx-60+i*40,cy);o.ctx.globalAlpha=1;});if(t>elems.length*18+20){o.ctx.fillStyle='#4ade80';o.ctx.font='13px sans-serif';o.ctx.fillText('A = { 2, 4, 6, 8 }（列举法）',cx,cy+45);}}
+    else if(type==='描述'){const p=Math.min(1,t/40);o.ctx.globalAlpha=p;o.ctx.fillStyle='#fff';o.ctx.font='18px serif';o.ctx.fillText('{ x ∈ ℤ',cx-60,cy-5);o.ctx.fillStyle='#7c5cff';o.ctx.fillText('│',cx-5,cy-5);o.ctx.fillStyle='#fff';o.ctx.fillText('0 < x < 5 }',cx+55,cy-5);o.ctx.globalAlpha=1;if(t>50){o.ctx.fillStyle='#4ade80';o.ctx.font='13px sans-serif';o.ctx.fillText('描述法：{ 元素 │ 条件 }',cx,cy+35);}}
+    else{const p=Math.min(1,t/30);o.ctx.globalAlpha=p;o.ctx.fillStyle='#fff';o.ctx.font='16px serif';o.ctx.fillText('{ x∈ℤ | 0<x<5 }',cx-90,cy);o.ctx.globalAlpha=1;if(t>35){const p2=Math.min(1,(t-35)/20);o.ctx.globalAlpha=p2;o.ctx.fillStyle='#7c5cff';o.ctx.font='20px serif';o.ctx.fillText('→',cx,cy);o.ctx.globalAlpha=1;}if(t>50){o.ctx.fillStyle='#4ade80';o.ctx.font='16px serif';o.ctx.fillText('{ 1,2,3,4 }',cx+100,cy);}if(t>70){o.ctx.fillStyle='#ffd166';o.ctx.font='12px sans-serif';o.ctx.fillText('描述法 ⟺ 列举法（可互转）',cx,cy+45);}}
+    if(t>=110){markModule('m4');return false;}
+    return true;
+  });
 }
 
 /* ===== C5: equality ===== */
-let c5Anim=null;
-function playC5(){if(c5Anim)cancelAnimationFrame(c5Anim);const{ctx,w,h}=getCtx('c5Canvas');let t=0;
-  function frame(){t++;ctx.fillStyle='#0a1120';ctx.fillRect(0,0,w,h);const cx=w/2,cy=h/2;
-    // two sets
+function playC5(){
+  const o=setupCanvas('c5Canvas');if(!o)return;
+  const cx=o.w/2,cy=o.h/2;
+  startAnim('c5',(t)=>{
+    clearStage(o);
     const r1=Math.min(1,t/20);
-    ctx.strokeStyle=`rgba(74,216,255,${.4*r1})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(cx-100,cy,60,45,0,0,Math.PI*2);ctx.stroke();
-    ctx.strokeStyle=`rgba(255,119,198,${.4*Math.min(1,Math.max(0,(t-15)/20))})`;ctx.beginPath();ctx.ellipse(cx+100,cy,60,45,0,0,Math.PI*2);ctx.stroke();
-    // elements - same set, different order
-    if(t>30){const elems=[[1,2,3],[3,2,1]];elems.forEach((arr,i)=>{const ecx=i===0?cx-100:cx+100;arr.forEach((n,j)=>{const x=ecx-30+j*30;ctx.fillStyle=i===0?'#4ad8ff':'#ff77c6';ctx.font='18px serif';ctx.textAlign='center';ctx.fillText(n,x,cy);});ctx.fillStyle=i===0?'#4ad8ff':'#ff77c6';ctx.font='11px sans-serif';ctx.fillText(i===0?'A':'B',ecx,cy-60);});}
-    // equal sign
-    if(t>55){const p=Math.min(1,(t-55)/15);ctx.globalAlpha=p;ctx.fillStyle='#ffd166';ctx.font='bold 28px serif';ctx.textAlign='center';ctx.fillText('=',cx,cy+5);ctx.font='12px sans-serif';ctx.fillText('相等',cx,cy+30);ctx.globalAlpha=1;}
-    if(t<80)c5Anim=requestAnimationFrame(frame);else markModule('m5');
-  }
-  frame();
+    o.ctx.strokeStyle=`rgba(74,216,255,${.4*r1})`;o.ctx.lineWidth=2;o.ctx.beginPath();o.ctx.ellipse(cx-100,cy,60,45,0,0,Math.PI*2);o.ctx.stroke();
+    o.ctx.strokeStyle=`rgba(255,119,198,${.4*Math.min(1,Math.max(0,(t-15)/20))})`;o.ctx.beginPath();o.ctx.ellipse(cx+100,cy,60,45,0,0,Math.PI*2);o.ctx.stroke();
+    if(t>30){const elems=[[1,2,3],[3,2,1]];elems.forEach((arr,i)=>{const ecx=i===0?cx-100:cx+100;arr.forEach((n,j)=>{const x=ecx-30+j*30;o.ctx.fillStyle=i===0?'#4ad8ff':'#ff77c6';o.ctx.font='18px serif';o.ctx.textAlign='center';o.ctx.fillText(n,x,cy);});o.ctx.fillStyle=i===0?'#4ad8ff':'#ff77c6';o.ctx.font='11px sans-serif';o.ctx.fillText(i===0?'A':'B',ecx,cy-60);});}
+    if(t>55){const p=Math.min(1,(t-55)/15);o.ctx.globalAlpha=p;o.ctx.fillStyle='#ffd166';o.ctx.font='bold 28px serif';o.ctx.textAlign='center';o.ctx.fillText('=',cx,cy+5);o.ctx.font='12px sans-serif';o.ctx.fillText('相等',cx,cy+30);o.ctx.globalAlpha=1;}
+    if(t>=80){markModule('m5');return false;}
+    return true;
+  });
 }
 
 /* ===== C6: element vs set level ===== */
-let c6Anim=null;
-function playC6(){if(c6Anim)cancelAnimationFrame(c6Anim);const{ctx,w,h}=getCtx('c6Canvas');let t=0;
-  function frame(){t++;ctx.fillStyle='#0a1120';ctx.fillRect(0,0,w,h);const cx=w/2,cy=h/2;
-    // outer set A
-    ctx.strokeStyle='rgba(74,216,255,.4)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(cx,cy,120,70,0,0,Math.PI*2);ctx.stroke();
-    ctx.fillStyle='#4ad8ff';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText('A',cx+100,cy-55);
-    // elements: 1, 2 (plain)
-    if(t>10){ctx.fillStyle='#4ade80';ctx.font='18px serif';ctx.fillText('1',cx-60,cy);ctx.fillText('2',cx-20,cy);}
-    // {1} as a nested set
-    if(t>25){const p=Math.min(1,(t-25)/15);ctx.globalAlpha=p;ctx.strokeStyle='#ffd166';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(cx+40,cy,25,20,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#ffd166';ctx.font='14px serif';ctx.fillText('1',cx+40,cy);ctx.font='10px sans-serif';ctx.fillText('{1}',cx+40,cy-30);ctx.globalAlpha=1;}
-    // arrows showing membership
-    if(t>50){const p=Math.min(1,(t-50)/15);ctx.globalAlpha=p;ctx.fillStyle='#fff';ctx.font='11px sans-serif';ctx.fillText('1 ∈ A',cx-60,cy+35);ctx.fillText('{1} ∈ A',cx+40,cy+35);ctx.fillText('但 1 ≠ {1}',cx,cy+55);ctx.globalAlpha=1;}
-    if(t<80)c6Anim=requestAnimationFrame(frame);else markModule('m6');
-  }
-  frame();
+function playC6(){
+  const o=setupCanvas('c6Canvas');if(!o)return;
+  const cx=o.w/2,cy=o.h/2;
+  startAnim('c6',(t)=>{
+    clearStage(o);
+    o.ctx.strokeStyle='rgba(74,216,255,.4)';o.ctx.lineWidth=2;o.ctx.beginPath();o.ctx.ellipse(cx,cy,120,70,0,0,Math.PI*2);o.ctx.stroke();
+    o.ctx.fillStyle='#4ad8ff';o.ctx.font='12px sans-serif';o.ctx.textAlign='center';o.ctx.fillText('A',cx+100,cy-55);
+    if(t>10){o.ctx.fillStyle='#4ade80';o.ctx.font='18px serif';o.ctx.fillText('1',cx-60,cy);o.ctx.fillText('2',cx-20,cy);}
+    if(t>25){const p=Math.min(1,(t-25)/15);o.ctx.globalAlpha=p;o.ctx.strokeStyle='#ffd166';o.ctx.lineWidth=1.5;o.ctx.beginPath();o.ctx.ellipse(cx+40,cy,25,20,0,0,Math.PI*2);o.ctx.stroke();o.ctx.fillStyle='#ffd166';o.ctx.font='14px serif';o.ctx.fillText('1',cx+40,cy);o.ctx.font='10px sans-serif';o.ctx.fillText('{1}',cx+40,cy-30);o.ctx.globalAlpha=1;}
+    if(t>50){const p=Math.min(1,(t-50)/15);o.ctx.globalAlpha=p;o.ctx.fillStyle='#fff';o.ctx.font='11px sans-serif';o.ctx.fillText('1 ∈ A',cx-60,cy+35);o.ctx.fillText('{1} ∈ A',cx+40,cy+35);o.ctx.fillText('但 1 ≠ {1}',cx,cy+55);o.ctx.globalAlpha=1;}
+    if(t>=80){markModule('m6');return false;}
+    return true;
+  });
 }
 
 /* =========================================================================
@@ -796,6 +868,12 @@ function renderNextDay(){const wrap=document.getElementById('nextDayWrap');if(st
 
 /* ---------- INIT ---------- */
 renderNav();renderQuiz();renderErrors();renderNextDay();refreshRail();checkQuizComplete();
+/* 画布初始化：等 DOM 完全布局后再设置尺寸并画初始帧 */
+function initCanvases(){
+  try{ resetIntro(); resetC1(); }catch(e){console.warn('画布初始化',e);}
+}
+if(document.readyState==='complete'||document.readyState==='interactive') setTimeout(initCanvases,50);
+else window.addEventListener('DOMContentLoaded',initCanvases);
 </script>
 </body>
 </html>
