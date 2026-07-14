@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高一数学 · Day 1 · 集合的概念与表示</title>
+<style>
+  :root {
+    --bg: #0f1626;
+    --bg2: #16203a;
+    --card: #1c2745;
+    --card2: #233056;
+    --text: #e8eef8;
+    --muted: #93a3c4;
+    --accent: #4ad8ff;       /* electric cyan */
+    --accent2: #7c5cff;      /* purple */
+    --gold: #ffd166;
+    --green: #4ade80;
+    --red: #ff6b6b;
+    --pink: #ff77c6;
+    --border: #2c3a63;
+    --glow: 0 0 18px rgba(74,216,255,.45);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+    font-family: "PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    background: radial-gradient(1200px 800px at 80% -10%, #1e2c52 0%, transparent 60%),
+                radial-gradient(900px 700px at -10% 110%, #241a4d 0%, transparent 55%),
+                var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    min-height: 100vh;
+    overflow-x:hidden;
+  }
+  ::selection { background: var(--accent); color:#06121f; }
+
+  /* ===== Top bar ===== */
+  .topbar {
+    position: sticky; top:0; z-index:100;
+    background: rgba(15,22,38,.82);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 18px; flex-wrap:wrap; gap:8px;
+  }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:1px; }
+  .brand .logo {
+    width:30px;height:30px;border-radius:8px;
+    background: conic-gradient(from 0deg,var(--accent),var(--accent2),var(--pink),var(--accent));
+    display:grid;place-items:center; color:#06121f; font-weight:800;
+    box-shadow: var(--glow);
+  }
+  .nav-days { display:flex; gap:6px; flex-wrap:wrap; }
+  .nav-days .day {
+    font-size:.72rem; padding:4px 10px; border-radius:20px;
+    border:1px solid var(--border); color:var(--muted); cursor:pointer;
+    transition:.25s; background:transparent; font-family:inherit;
+  }
+  .nav-days .day:hover { border-color:var(--accent); color:var(--text); }
+  .nav-days .day.current {
+    background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#06121f; border:none; font-weight:700;
+  }
+  .nav-days .day.locked { opacity:.35; cursor:not-allowed; }
+
+  /* ===== Voice master switch ===== */
+  .voice-wrap { display:flex; align-items:center; gap:6px; }
+  .voice-toggle {
+    display:flex; align-items:center; gap:8px; cursor:pointer;
+    font-family:inherit; font-size:.78rem; font-weight:600;
+    padding:6px 12px 6px 8px; border-radius:24px;
+    border:1px solid var(--border); background:rgba(255,255,255,.03); color:var(--muted);
+    transition:.25s;
+  }
+  .voice-toggle:hover { border-color:var(--accent); color:var(--text); }
+  .voice-toggle.on { border-color:var(--accent); color:var(--accent); background:rgba(74,216,255,.08); box-shadow:0 0 12px rgba(74,216,255,.25); }
+  .voice-toggle.on .voice-dot { background:var(--accent); box-shadow:0 0 8px var(--accent); }
+  .voice-dot {
+    width:10px;height:10px;border-radius:50%; background:#33406a; transition:.3s; flex:0 0 10px;
+  }
+  /* sound bars that animate while speaking */
+  .voice-bars { display:none; align-items:flex-end; gap:2px; height:14px; }
+  .voice-toggle.on.speaking .voice-bars { display:flex; }
+  .voice-toggle.on.speaking .voice-dot { display:none; }
+  .voice-bars span {
+    width:3px; background:var(--accent); border-radius:2px;
+    animation: vbar .8s ease-in-out infinite;
+  }
+  .voice-bars span:nth-child(1){ height:6px; animation-delay:0s; }
+  .voice-bars span:nth-child(2){ height:12px; animation-delay:.15s; }
+  .voice-bars span:nth-child(3){ height:8px; animation-delay:.3s; }
+  .voice-bars span:nth-child(4){ height:14px; animation-delay:.45s; }
+  @keyframes vbar { 0%,100%{transform:scaleY(.35);} 50%{transform:scaleY(1);} }
+
+  /* per-module read button */
+  .read-btn {
+    float:right; cursor:pointer; font-family:inherit; font-size:.72rem;
+    padding:4px 12px; border-radius:18px; border:1px solid var(--border);
+    background:transparent; color:var(--muted); transition:.2s;
+    display:inline-flex; align-items:center; gap:5px;
+  }
+  .read-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .read-btn.reading { border-color:var(--accent); color:var(--accent); background:rgba(74,216,255,.1); }
+  .read-btn .rb-bars { display:inline-flex; align-items:flex-end; gap:1.5px; height:11px; }
+  .read-btn .rb-bars i {
+    width:2px; background:currentColor; border-radius:1px;
+    animation: vbar .7s ease-in-out infinite;
+  }
+  .read-btn .rb-bars i:nth-child(1){height:5px;animation-delay:0s}
+  .read-btn .rb-bars i:nth-child(2){height:9px;animation-delay:.12s}
+  .read-btn .rb-bars i:nth-child(3){height:6px;animation-delay:.24s}
+  .read-btn:not(.reading) .rb-bars { display:none; }
+  .read-btn:not(.reading) .rb-icon { display:inline; }
+  .read-btn.reading .rb-icon { display:none; }
+
+  /* ===== Progress rail ===== */
+  .progress-rail {
+    position: sticky; top:54px; z-index:90;
+    background: rgba(22,32,58,.75); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--border);
+    padding:8px 18px;
+    display:flex; gap:4px; align-items:center; overflow-x:auto;
+  }
+  .rail-item {
+    display:flex; align-items:center; gap:6px; white-space:nowrap;
+    font-size:.8rem; padding:4px 10px; border-radius:20px; color:var(--muted);
+    cursor:pointer; border:1px solid transparent; transition:.2s;
+  }
+  .rail-item:hover { color:var(--text); }
+  .rail-item .dot { width:10px;height:10px;border-radius:50%; background:#33406a; transition:.3s; }
+  .rail-item.done .dot { background:var(--green); box-shadow:0 0 8px var(--green); }
+  .rail-item.active { color:var(--accent); border-color:var(--accent); }
+  .rail-item.active .dot { background:var(--accent); box-shadow:var(--glow); }
+  .rail-sep { color:#33406a; padding:0 2px; }
+
+  /* ===== Layout ===== */
+  .wrap { max-width:880px; margin:0 auto; padding:26px 18px 90px; }
+  section.module {
+    background: linear-gradient(180deg, var(--card), var(--card2));
+    border:1px solid var(--border);
+    border-radius:18px; padding:26px 24px; margin-bottom:22px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    scroll-margin-top:120px;
+  }
+  .eyebrow {
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:.72rem; letter-spacing:2px; text-transform:uppercase;
+    color:var(--accent); background:rgba(74,216,255,.08);
+    border:1px solid rgba(74,216,255,.25); padding:3px 12px; border-radius:20px;
+  }
+  h2.mod-title {
+    font-size:1.5rem; margin:12px 0 4px; font-weight:800; letter-spacing:.5px;
+  }
+  .mod-desc { color:var(--muted); font-size:.92rem; margin-bottom:18px; }
+
+  /* ===== Hero ===== */
+  .hero { text-align:center; padding:34px 20px 8px; }
+  .hero .kicker { color:var(--accent); font-size:.85rem; letter-spacing:3px; }
+  .hero h1 {
+    font-size:2.4rem; font-weight:800; margin:8px 0;
+    background:linear-gradient(135deg,#fff,var(--accent) 60%,var(--accent2));
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .hero .sub { color:var(--muted); }
+  .hero .meta {
+    display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px;
+  }
+  .chip {
+    font-size:.78rem; padding:5px 14px; border-radius:20px;
+    border:1px solid var(--border); background:rgba(255,255,255,.03); color:var(--muted);
+  }
+  .chip b { color:var(--gold); }
+
+  /* ===== Concept blocks ===== */
+  .concept { margin:18px 0; }
+  .concept h3 {
+    font-size:1.08rem; color:#fff; margin-bottom:6px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .concept h3 .tag {
+    font-size:.66rem; padding:2px 8px; border-radius:10px; font-weight:600;
+    background:rgba(124,92,255,.18); color:var(--accent2); border:1px solid rgba(124,92,255,.3);
+  }
+  .concept p { color:#cdd8ee; }
+  .formula {
+    background:#0c1426; border:1px solid var(--border); border-left:3px solid var(--accent);
+    border-radius:10px; padding:12px 16px; margin:12px 0;
+    font-family:"Cambria Math","Times New Roman",serif; font-size:1.15rem; text-align:center;
+    color:#fff; overflow-x:auto;
+  }
+  .note {
+    background:rgba(255,209,102,.06); border:1px solid rgba(255,209,102,.25);
+    border-radius:10px; padding:10px 14px; margin:12px 0; font-size:.9rem; color:#ffe6a8;
+  }
+  .note::before { content:"💡 "; }
+
+  /* ===== Reveal-on-scroll ===== */
+  .reveal { opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity:1; transform:none; }
+
+  /* ===== Buttons ===== */
+  .btn {
+    display:inline-flex; align-items:center; gap:8px; cursor:pointer;
+    font-family:inherit; font-size:.92rem; font-weight:600;
+    padding:10px 20px; border-radius:24px; border:none; transition:.25s;
+  }
+  .btn-primary { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#06121f; box-shadow:var(--glow); }
+  .btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(74,216,255,.5); }
+  .btn-ghost { background:transparent; color:var(--muted); border:1px solid var(--border); }
+  .btn-ghost:hover { color:#fff; border-color:var(--accent); }
+  .btn:disabled { opacity:.4; cursor:not-allowed; transform:none; box-shadow:none; }
+
+  /* ===== Stage canvas ===== */
+  .stage {
+    background:#0a1120; border:1px solid var(--border); border-radius:14px;
+    position:relative; overflow:hidden; min-height:280px; margin:14px 0;
+  }
+  .stage canvas { display:block; width:100%; height:300px; }
+  .stage .stage-ctrl {
+    position:absolute; bottom:10px; left:50%; transform:translateX(-50%);
+    display:flex; gap:8px;
+  }
+  .stage-ctrl button {
+    background:rgba(74,216,255,.15); border:1px solid var(--accent); color:var(--accent);
+    padding:6px 16px; border-radius:20px; cursor:pointer; font-family:inherit; font-size:.82rem; transition:.2s;
+  }
+  .stage-ctrl button:hover { background:var(--accent); color:#06121f; }
+  .stage-caption { text-align:center; color:var(--muted); font-size:.85rem; padding:8px; }
+
+  /* ===== Pills for guided examples ===== */
+  .choices { display:flex; flex-wrap:wrap; gap:10px; margin:12px 0; }
+  .choice {
+    flex:1 1 140px; cursor:pointer; padding:14px 16px; border-radius:12px;
+    border:1px solid var(--border); background:rgba(255,255,255,.02); transition:.2s;
+    text-align:center; font-size:.95rem;
+  }
+  .choice:hover { border-color:var(--accent); transform:translateY(-2px); }
+  .choice.correct { border-color:var(--green); background:rgba(74,222,128,.12); }
+  .choice.wrong { border-color:var(--red); background:rgba(255,107,107,.12); }
+  .choice.disabled { pointer-events:none; opacity:.6; }
+  .feedback { min-height:24px; font-size:.9rem; margin-top:8px; }
+  .feedback.ok { color:var(--green); }
+  .feedback.no { color:var(--red); }
+
+  /* ===== Quiz ===== */
+  .qcard {
+    border:1px solid var(--border); border-radius:14px; padding:18px 18px 14px;
+    margin-bottom:14px; background:rgba(12,20,38,.55);
+    transition:.25s;
+  }
+  .qcard.correct { border-color:var(--green); box-shadow:0 0 0 1px var(--green) inset; }
+  .qcard.wrong { border-color:var(--red); box-shadow:0 0 0 1px var(--red) inset; }
+  .qhead { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+  .qtype {
+    font-size:.66rem; padding:2px 8px; border-radius:10px; white-space:nowrap;
+    background:rgba(124,92,255,.18); color:var(--accent2); border:1px solid rgba(124,92,255,.3);
+  }
+  .qstem { font-size:1rem; margin:6px 0 10px; }
+  .qstem .fill {
+    display:inline-block; min-width:60px; border-bottom:2px solid var(--accent);
+    text-align:center; color:var(--accent); font-weight:700; margin:0 2px;
+  }
+  .qstem .blank {
+    display:inline-block; min-width:80px; border-bottom:2px dashed var(--muted);
+    color:transparent;
+  }
+  .qopts { display:grid; gap:8px; }
+  .qopt {
+    display:flex; align-items:flex-start; gap:10px; cursor:pointer;
+    padding:10px 12px; border-radius:10px; border:1px solid var(--border);
+    background:rgba(255,255,255,.02); transition:.18s;
+  }
+  .qopt:hover { border-color:var(--accent); }
+  .qopt .key {
+    width:22px;height:22px;flex:0 0 22px; border-radius:6px; border:1px solid var(--border);
+    display:grid; place-items:center; font-size:.78rem; color:var(--muted);
+  }
+  .qopt.chosen { border-color:var(--accent); background:rgba(74,216,255,.08); }
+  .qopt.chosen .key { background:var(--accent); color:#06121f; border-color:var(--accent); }
+  .qopt.reveal-correct { border-color:var(--green); background:rgba(74,222,128,.1); }
+  .qopt.reveal-correct .key { background:var(--green); color:#06121f; border-color:var(--green); }
+  .qopt.reveal-wrong { border-color:var(--red); opacity:.7; }
+  .answer-input {
+    width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--border);
+    background:#0a1120; color:#fff; font-family:"Cambria Math","Times New Roman",serif;
+    font-size:1rem; outline:none; transition:.2s;
+  }
+  .answer-input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(74,216,255,.15); }
+  .qactions { display:flex; gap:10px; align-items:center; margin-top:10px; }
+  .qexplain {
+    margin-top:10px; font-size:.88rem; color:#cdd8ee;
+    background:rgba(74,216,255,.05); border-left:3px solid var(--accent);
+    border-radius:8px; padding:10px 12px; display:none;
+  }
+  .qexplain.show { display:block; animation:fadeSlide .35s ease; }
+  .qexplain b { color:var(--gold); }
+  .qstatus { font-size:.8rem; color:var(--muted); }
+
+  @keyframes fadeSlide { from{opacity:0;transform:translateY(8px);} to{opacity:1;transform:none;} }
+
+  /* ===== Score panel ===== */
+  .score-panel {
+    display:flex; gap:14px; flex-wrap:wrap; align-items:center; justify-content:space-between;
+    background:linear-gradient(135deg,rgba(74,216,255,.1),rgba(124,92,255,.1));
+    border:1px solid var(--border); border-radius:14px; padding:16px 20px; margin-bottom:18px;
+  }
+  .score-num { font-size:2rem; font-weight:800; color:var(--gold); }
+  .score-num small { font-size:.9rem; color:var(--muted); }
+  .stars { color:var(--gold); font-size:1.2rem; letter-spacing:2px; }
+
+  /* ===== Error book ===== */
+  .err-empty { color:var(--muted); text-align:center; padding:24px; font-style:italic; }
+  .err-item {
+    border:1px solid var(--border); border-left:3px solid var(--red);
+    border-radius:10px; padding:12px 14px; margin-bottom:10px; background:rgba(255,107,107,.05);
+    animation:fadeSlide .35s ease;
+  }
+  .err-item .err-q { font-weight:600; margin-bottom:4px; }
+  .err-item .err-meta { font-size:.8rem; color:var(--muted); display:flex; gap:12px; flex-wrap:wrap; }
+  .err-item .err-meta .tag-ok { color:var(--green); }
+  .err-item .err-meta .tag-no { color:var(--red); }
+  .err-item .err-exp { font-size:.85rem; color:#cdd8ee; margin-top:6px; }
+  .err-clear {
+    float:right; font-size:.78rem; color:var(--muted); cursor:pointer; background:none;border:none;font-family:inherit;
+  }
+  .err-clear:hover { color:var(--red); }
+
+  /* ===== Confetti ===== */
+  #confetti { position:fixed; inset:0; pointer-events:none; z-index:200; }
+
+  /* ===== Final summary / bridge ===== */
+  .bridge {
+    text-align:center; padding:14px;
+  }
+  .bridge .next-day {
+    margin-top:14px; display:inline-block; padding:12px 26px; border-radius:30px;
+    background:linear-gradient(135deg,var(--accent2),var(--pink)); color:#fff; font-weight:700;
+    text-decoration:none; box-shadow:0 8px 24px rgba(124,92,255,.4);
+  }
+  .link-back {
+    display:inline-block; margin-top:10px; color:var(--muted); font-size:.85rem; text-decoration:none;
+  }
+  .link-back:hover { color:var(--accent); }
+
+  /* footer */
+  footer { text-align:center; color:var(--muted); font-size:.8rem; padding:20px; }
+
+  @media (max-width:640px){
+    .hero h1 { font-size:1.8rem; }
+    .choice { flex:1 1 100%; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confetti"></canvas>
+
+<!-- ===== Top bar ===== -->
+<div class="topbar">
+  <div class="brand">
+    <div class="logo">∑</div>
+    <span>高一数学 · 暑期闯关</span>
+  </div>
+  <div class="voice-wrap">
+    <button class="voice-toggle" id="voiceToggle" title="开关朗读 · 语音讲解全部内容">
+      <span class="voice-dot"></span>
+      <span class="voice-bars"><span></span><span></span><span></span><span></span></span>
+      <span id="voiceLabel">朗读 关</span>
+    </button>
+  </div>
+  <div class="nav-days" id="navDays"></div>
+</div>
+
+<!-- ===== Progress rail ===== -->
+<div class="progress-rail" id="rail"></div>
+
+<div class="wrap">
+
+  <!-- ===== HERO ===== -->
+  <div class="hero reveal">
+    <div class="kicker">DAY 1 · 第一章 集合</div>
+    <h1>集合的概念与表示</h1>
+    <div class="sub">从「一堆东西」开始，学会数学家最优雅的收纳术 🧊</div>
+    <div class="meta">
+      <span class="chip">⏱ 约 <b>45</b> 分钟</span>
+      <span class="chip">🎯 目标：<b>5</b> 个核心概念</span>
+      <span class="chip">🧪 测试：<b>10</b> 道多题型</span>
+      <span class="chip">📒 错题自动归集</span>
+    </div>
+  </div>
+
+  <!-- ===== Module 0: animation intro ===== -->
+  <section class="module reveal" id="m0">
+    <span class="eyebrow">🎬 开场动画</span>
+    <button class="read-btn" onclick="speakModule('m0', this)"><span class="rb-icon">🔊 朗读</span><span class="rb-bars"><i></i><i></i><i></i></span></button>
+    <h2 class="mod-title">什么是「集合」？先看一场收纳表演</h2>
+    <p class="mod-desc">点「播放」，看散落的物体如何被一道无形的光圈归拢——这就是集合的本质：把确定的对象放在一起。</p>
+    <div class="stage">
+      <canvas id="introCanvas"></canvas>
+      <div class="stage-ctrl">
+        <button onclick="playIntro()">▶ 播放</button>
+        <button onclick="resetIntro()">↺ 重置</button>
+      </div>
+    </div>
+    <div class="stage-caption">🔴苹果 🍊橘子 🍌香蕉 🍇葡萄 —— 当「能不能判断某个东西属不属于这群」时，一群物体就成了一个「集合」。</div>
+  </section>
+
+  <!-- ===== Module 1: concept of set ===== -->
+  <section class="module reveal" id="m1">
+    <span class="eyebrow">概念一</span>
+    <button class="read-btn" onclick="speakModule('m1', this)"><span class="rb-icon">🔊 朗读</span><span class="rb-bars"><i></i><i></i><i></i></span></button>
+    <h2 class="mod-title">① 集合与元素</h2>
+    <div class="concept">
+      <h3>定义 <span class="tag">核心</span></h3>
+      <p>把一些<strong>能够确定的、不同的对象</strong>看成一个整体，就说这个整体是由这些对象的全体组成的<strong>集合</strong>（set），简称「集」。</p>
+      <p>集合中的每个对象叫做这个集合的<strong>元素</strong>（element）。</p>
+    </div>
+    <div class="note">关键在「<b>确定</b>」二字：给定一个对象，你必须能明确判断它「在」还是「不在」这个集合里——模棱两可的不算。</div>
+
+    <!-- interactive: judge whether each is a set -->
+    <div class="concept">
+      <h3>练练眼力 👁️ 下面哪些能构成集合？</h3>
+      <div class="choices" id="judgeChoices"></div>
+      <div class="feedback" id="judgeFb"></div>
+    </div>
+  </section>
+
+  <!-- ===== Module 2: three properties of elements ===== -->
+  <section class="module reveal" id="m2">
+    <span class="eyebrow">概念二</span>
+    <button class="read-btn" onclick="speakModule('m2', this)"><span class="rb-icon">🔊 朗读</span><span class="rb-bars"><i></i><i></i><i></i></span></button>
+    <h2 class="mod-title">② 元素的三大特性</h2>
+    <div class="stage">
+      <canvas id="propCanvas"></canvas>
+      <div class="stage-ctrl">
+        <button onclick="playProp('确定性')">确定性</button>
+        <button onclick="playProp('互异性')">互异性</button>
+        <button onclick="playProp('无序性')">无序性</button>
+      </div>
+    </div>
+    <div class="concept" id="propText">
+      <p style="text-align:center;color:var(--muted)">点上方按钮，看动画演示三大特性 👆</p>
+    </div>
+    <div class="note">
+      <b>确定性</b>：任给一对象，属不属于集合，答案唯一。<br>
+      <b>互异性</b>：集合中的元素各不相同，相同元素只算一个。<br>
+      <b>无序性</b>：元素没有先后顺序，{1,2,3} = {3,1,2}。
+    </div>
+    <div class="formula">{a, a, b} = {a, b}　<span style="color:var(--muted)">← 互异性：重复元素自动去重</span></div>
+  </section>
+
+  <!-- ===== Module 3: element-set relationship & symbols ===== -->
+  <section class="module reveal" id="m3">
+    <span class="eyebrow">概念三</span>
+    <button class="read-btn" onclick="speakModule('m3', this)"><span class="rb-icon">🔊 朗读</span><span class="rb-bars"><i></i><i></i><i></i></span></button>
+    <h2 class="mod-title">③ 属于 / 不属于</h2>
+    <div class="concept">
+      <p>如果 <span class="formula" style="display:inline;padding:2px 8px">a</span> 是集合 A 的元素，就说 <strong>a 属于 A</strong>，记作：</p>
+      <div class="formula">a ∈ A</div>
+      <p>否则就说 <strong>a 不属于 A</strong>，记作：</p>
+      <div class="formula">a ∉ A</div>
+    </div>
+    <div class="concept">
+      <h3>常见数集符号 <span class="tag">必背</span></h3>
+      <div class="formula">
+        ℕ — 自然数集 (0,1,2,…)<br>
+        ℤ⁺ / ℕ* — 正整数集<br>
+        ℤ — 整数集<br>
+        ℚ — 有理数集<br>
+        ℝ — 实数集
+      </div>
+    </div>
+    <!-- mini interactive -->
+    <div class="concept">
+      <h3>练一练：判断符号 ✓</h3>
+      <p>设 A = {1, 3, 5}，下列填 ∈ 还是 ∉？</p>
+      <div id="belongQuiz"></div>
+    </div>
+  </section>
+
+  <!-- ===== Module 4: representation ===== -->
+  <section class="module reveal" id="m4">
+    <span class="eyebrow">概念四</span>
+    <button class="read-btn" onclick="speakModule('m4', this)"><span class="rb-icon">🔊 朗读</span><span class="rb-bars"><i></i><i></i><i></i></span></button>
+    <h2 class="mod-title">④ 集合的两种表示法</h2>
+    <div class="stage">
+      <canvas id="repCanvas"></canvas>
+      <div class="stage-ctrl">
+        <button onclick="playRep('列举')">列举法</button>
+        <button onclick="playRep('描述')">描述法</button>
+      </div>
+    </div>
+    <div class="concept">
+      <h3>列举法 <span class="tag" style="background:rgba(74,222,128,.18);color:var(--green);border-color:rgba(74,222,128,.3)">有限个</span></h3>
+      <p>把元素一一列举出来，写在大括号内，用逗号隔开。</p>
+      <div class="formula">
+        「大于0且小于6的偶数」= { 2, 4 }<br>
+        太阳系行星 = { 水星, 金星, 地球, 火星, 木星, 土星, 天王星, 海王星 }
+      </div>
+    </div>
+    <div class="concept">
+      <h3>描述法 <span class="tag" style="background:rgba(74,222,128,.18);color:var(--green);border-color:rgba(74,222,128,.3)">通用</span></h3>
+      <p>用<strong>共同特征</strong>描述，格式：<strong>{ 代表元素 │ 满足的条件 }</strong>。</p>
+      <div class="formula">
+        { x ∈ ℝ │ x &lt; 3 }　读作「小于3的所有实数」<br>
+        { x ∈ ℤ │ −2 &lt; x ≤ 3 } = { −1, 0, 1, 2, 3 }
+      </div>
+    </div>
+    <div class="note">描述法的竖线「｜」或冒号「:」表示「满足」，左边写代表元素及其所属范围，右边写条件。</div>
+  </section>
+
+  <!-- ===== Module 5: equality of sets ===== -->
+  <section class="module reveal" id="m5">
+    <span class="eyebrow">概念五</span>
+    <button class="read-btn" onclick="speakModule('m5', this)"><span class="rb-icon">🔊 朗读</span><span class="rb-bars"><i></i><i></i><i></i></span></button>
+    <h2 class="mod-title">⑤ 集合相等</h2>
+    <div class="concept">
+      <p>如果两个集合的<strong>元素完全一样</strong>（不管顺序），就说这两个集合<strong>相等</strong>。</p>
+      <div class="formula">{1, 2, 3} = {3, 2, 1}　✓ 元素相同即相等</div>
+    </div>
+    <div class="concept">
+      <h3>引导例题 🧭 求参数</h3>
+      <p>已知集合 A = { a, a²−1 }（a 为实数）。若 a = 2，A 的元素是什么？为使集合有意义，a 不能等于几？</p>
+      <div class="choices" id="eqChoices"></div>
+      <div class="feedback" id="eqFb"></div>
+    </div>
+    <div class="note">由<b>互异性</b>：a ≠ a²−1，即 a²−a−1 ≠ 0… 实际上 a²−a−1=0 的解会让两元素相等，故 a 不能为 (1±√5)/2。但本例 a=2 时，A = {2, 3}。</div>
+  </section>
+
+  <!-- ===== Module 6: Knowledge map ===== -->
+  <section class="module reveal" id="m6">
+    <span class="eyebrow">🧠 知识地图</span>
+    <button class="read-btn" onclick="speakModule('m6', this)"><span class="rb-icon">🔊 朗读</span><span class="rb-bars"><i></i><i></i><i></i></span></button>
+    <h2 class="mod-title">Day 1 脑图速览</h2>
+    <div class="stage" style="min-height:auto">
+      <svg id="mindmap" viewBox="0 0 840 320" style="width:100%;height:auto"></svg>
+    </div>
+  </section>
+
+  <!-- ===== Module 7: TEST ===== -->
+  <section class="module reveal" id="m7">
+    <span class="eyebrow">🧪 综合闯关</span>
+    <button class="read-btn" onclick="speakModule('m7', this)"><span class="rb-icon">🔊 朗读</span><span class="rb-bars"><i></i><i></i><i></i></span></button>
+    <h2 class="mod-title">10 道多题型测试</h2>
+    <p class="mod-desc">涵盖判断题、单选、多选、填空、解答五种题型。答错自动进入错题集，可反复重做。</p>
+    <div class="score-panel">
+      <div>
+        <div class="score-num"><span id="scoreNow">0</span><small>/<span id="scoreTotal">10</span></small></div>
+        <div style="font-size:.8rem;color:var(--muted)">已答对题数</div>
+      </div>
+      <div class="stars" id="stars">☆☆☆☆☆</div>
+      <div style="text-align:right">
+        <button class="btn btn-ghost" onclick="resetQuiz()">↺ 重置本轮</button>
+      </div>
+    </div>
+    <div id="quizArea"></div>
+    <div id="quizDone" style="display:none;text-align:center;padding:20px">
+      <div class="score-num" id="finalScore">0</div>
+      <div id="finalMsg" style="color:var(--gold);font-size:1.1rem;margin:8px 0"></div>
+      <div id="finalStars" class="stars" style="font-size:1.6rem"></div>
+    </div>
+  </section>
+
+  <!-- ===== Module 8: Error book ===== -->
+  <section class="module reveal" id="m8">
+    <span class="eyebrow">📒 错题集</span>
+    <h2 class="mod-title">我的错题本 <button class="err-clear" onclick="clearErrors()" id="clearErrBtn" style="display:none">清空全部</button></h2>
+    <p class="mod-desc">自动记录答题错误。可点击「重做」再次挑战，答对后自动移出。数据保存在本机浏览器，不会丢失。</p>
+    <div id="errorList"></div>
+  </section>
+
+  <!-- ===== Bridge to next day ===== -->
+  <section class="module reveal bridge" id="bridge">
+    <span class="eyebrow">🔗 每日串联</span>
+    <button class="read-btn" onclick="speakModule('bridge', this)"><span class="rb-icon">🔊 朗读</span><span class="rb-bars"><i></i><i></i><i></i></span></button>
+    <h2 class="mod-title">今天学了什么？明天去哪儿？</h2>
+    <div style="text-align:left;max-width:560px;margin:0 auto">
+      <p>✅ <b>Day 1</b>：集合与元素的概念、三大特性（确定/互异/无序）、∈ 与 ∉、列举法与描述法、集合相等。</p>
+      <p style="color:var(--accent);margin-top:10px">➡️ <b>Day 2 预告</b>：有了「集合」这个容器，下一步要研究<b>容器之间的关系</b>——子集、真子集、相等、空集 ∅，用 Venn 图直观感受「谁装在谁里面」。</p>
+    </div>
+    <div id="nextDayWrap"></div>
+  </section>
+
+  <footer>
+    亭山的暑期数学闯关 · Day 1 · 集合的概念与表示<br>
+    进度自动保存于本机 · 与 Day 2「集合间的基本关系」自动衔接
+  </footer>
+</div>
+
+<script>
+/* =========================================================================
+   高一数学 Day 1 · 集合的概念与表示
+   全交互、动画、多题型测试、localStorage 错题集、跨日链接
+   ========================================================================= */
+
+/* ---------- Config: days ---------- */
+const DAYS = [
+  { id:1, title:'集合的概念与表示', status:'current' },
+  { id:2, title:'集合间的基本关系', status:'locked' },
+  { id:3, title:'集合的基本运算', status:'locked' },
+];
+const STORAGE = 'gao1math_v1';
+function loadState(){
+  try { return JSON.parse(localStorage.getItem(STORAGE)) || {}; }
+  catch(e){ return {}; }
+}
+function saveState(s){
+  localStorage.setItem(STORAGE, JSON.stringify(s));
+}
+let state = Object.assign({
+  completedDays:[],      // [1]
+  day1Modules:{},        // moduleId -> done
+  day1Quiz:{},           // qid -> 'correct'|'wrong'
+  errors:[],             // [{qid, stem, yourAns, correctAns, explain, type}]
+}, loadState());
+
+/* =========================================================================
+   🔊 TEXT-TO-SPEECH ENGINE — 高质感中文朗读
+   - 自动挑选最佳中文语音（优先 Tingting/Ting-Ting/Mei-Jia 等优质音色）
+   - 数学符号朗读转写（∈ → "属于"，{1,2,3} → "包含 1、2、3"）
+   - 长文本自动断句、排队播放，避免截断
+   - 主开关 + 每模块独立朗读按钮 + 朗读中动态声波指示
+   ========================================================================= */
+const VOICE = {
+  enabled: false,
+  synth: window.speechSynthesis,
+  voices: [],
+  chosen: null,
+  queue: [],
+  speaking: false,
+  currentBtn: null,
+  // curated narration scripts per module (cleaner than scraping DOM)
+  scripts: {
+    'm0': '欢迎来到高一数学第一课，集合的概念与表示。我们先来看一场收纳表演。你看到屏幕上散落的苹果、橘子、香蕉、葡萄，它们各自独立。但当我们用一道光圈把它们归拢在一起，这群物体就成了一个整体。这就是集合的本质：把一些确定的对象放在一起，组成一个整体。',
+    'm1': '概念一，集合与元素。把一些能够确定的、不同的对象看成一个整体，就说这个整体是由这些对象的全体组成的集合，简称集。集合中的每个对象，叫做这个集合的元素。这里最关键的一个词是"确定"。也就是说，给定任何一个对象，你都必须能明确判断它"在"还是"不在"这个集合里，模棱两可的不能算集合。比如，"长得帅的同学"就不能构成集合，因为帅没有明确标准；而"身高超过一米七五的同学"就可以。',
+    'm2': '概念二，元素的三大特性。第一，确定性。任给一个对象，它属不属于集合，答案唯一，不能模棱两可。第二，互异性。集合中的元素各不相同，相同的元素只算一个。比如你写大括号 1、1、2，它其实就是 1 和 2 两个元素。第三，无序性。元素没有先后顺序，集合 1、2、3 和 3、1、2 是完全相同的集合。这三大特性，是判断集合、做求参数题的核心武器。',
+    'm3': '概念三，属于与不属于。如果 a 是集合 A 的元素，就说 a 属于 A，记作 a 属于 A，用一个像小 E 的符号表示。否则就说 a 不属于 A，在符号上划一斜杠。接下来认识五个常见的数集符号。大写字母 N 表示自然数集，包含 0、1、2 等。正整数集记作 N 星。大写字母 Z 表示整数集。大写字母 Q 表示有理数集。大写字母 R 表示实数集。这五个符号是高中数学的基础，必须背熟。',
+    'm4': '概念四，集合的两种表示法。第一种，列举法。当元素个数有限时，把它们一一列举出来，写在大括号内，用逗号隔开。比如，大于 0 且小于 6 的偶数，写成大括号 2、4。第二种，描述法，更为通用。用共同特征来描述，格式是：大括号、代表元素、一条竖线、满足的条件。比如，大括号 x 属于 R，竖线，x 小于 3，读作"小于 3 的所有实数"。竖线表示"满足"，左边写代表元素及其范围，右边写条件。',
+    'm5': '概念五，集合相等。如果两个集合的元素完全一样，不管顺序如何，就说这两个集合相等。比如集合 1、2、3 和 3、2、1 是相等的。利用相等和互异性，我们可以求解含参数的集合题。比如集合大括号 a、a 的平方减 1，要让元素互异，必须保证两个元素不相等，也就是 a 不等于 a 的平方减 1。这类题的关键，永远是互异性。',
+    'm6': '知识地图速览。今天我们学了一个中心：集合的概念与表示。它向外延伸出五条分支。第一条，集合与元素的定义。第二条，元素的三特性：确定性、互异性、无序性。第三条，属于和不属于的符号。第四条，两种表示法：列举法和描述法。第五条，集合相等。把这五条牢牢记住，第一天的内容你就完全拿下了。',
+    'm7': '综合闯关环节。这里有 10 道题，涵盖判断题、单选题、多选题、填空题和解答题五种题型。建议你先独立完成，遇到不确定的题目大胆作答，答错的会自动进入错题集，之后可以反复重做，直到完全掌握。准备好了就开始吧！',
+    'm8': '这是你的专属错题集。系统会自动记录每一道做错的题，包括题目、你的答案、正确答案和详细解析。你可以点击"重做此题"再次挑战，答对后它会自动移出。所有数据都保存在你的本机浏览器里，不会丢失。错题才是进步的金矿，多刷几遍就通了。',
+    'bridge': '今天我们学完了集合的概念与表示，包括集合与元素、三大特性、属于符号、两种表示法和集合相等。恭喜完成第一天！明天我们将进入 Day 2：集合间的基本关系，学习子集、真子集、空集，用韦恩图直观感受"谁装在谁里面"。点击下方按钮，开启第二天的旅程吧。'
+  }
+};
+
+/* load voices (async on most browsers) */
+function loadVoices(){
+  try {
+    VOICE.voices = VOICE.synth.getVoices() || [];
+    pickBestVoice();
+  } catch(e){ console.warn('语音加载失败:', e); }
+}
+if('speechSynthesis' in window){
+  try {
+    loadVoices();
+    VOICE.synthesis.onvoiceschanged = loadVoices;
+  } catch(e){ console.warn('语音初始化失败:', e); }
+}
+
+/* pick the most pleasant Chinese voice available */
+function pickBestVoice(){
+  if(!VOICE.voices.length) return;
+  const all = VOICE.voices;
+  // preference order: premium Apple zh voices first, then any zh, then fallback
+  const prefer = [
+    v => /Tingting|Ting-Ting|Mei-Jia|Sin-ji|Li-mu|Yaoyao|Huihui|Kangkang/i.test(v.name) && /zh|cmn/i.test(v.lang),
+    v => /Tingting|Ting-Ting|Mei-Jia/i.test(v.name),
+    v => /^zh/i.test(v.lang) && /female|女|Ting|Mei|Yao/i.test(v.name+v.voiceURI),
+    v => /^zh/i.test(v.lang),
+    v => /cmn|chinese/i.test(v.lang+v.name)
+  ];
+  for(const test of prefer){
+    const found = all.find(test);
+    if(found){ VOICE.chosen = found; return; }
+  }
+  VOICE.chosen = all[0];
+}
+
+/* convert math symbols to natural spoken Chinese */
+function verbalize(text){
+  return text
+    .replace(/∈/g,'属于')
+    .replace(/∉/g,'不属于')
+    .replace(/∅/g,'空集')
+    .replace(/⊆/g,'包含于')
+    .replace(/⊇/g,'包含')
+    .replace(/⊂/g,'真包含于')
+    .replace(/∞/g,'无穷')
+    .replace(/≠/g,'不等于')
+    .replace(/≤/g,'小于等于')
+    .replace(/≥/g,'大于等于')
+    .replace(/×/g,'乘以')
+    .replace(/÷/g,'除以')
+    .replace(/±/g,'正负')
+    .replace(/√/g,'根号')
+    .replace(/ℕ/g,'大写 N')
+    .replace(/ℤ/g,'大写 Z')
+    .replace(/ℚ/g,'大写 Q')
+    .replace(/ℝ/g,'大写 R')
+    .replace(/²/g,'的平方')
+    .replace(/³/g,'的立方')
+    .replace(/[{}]/g,'')
+    .replace(/[│|｜]/g,'，满足，')
+    .replace(/→/g,'变为')
+    .replace(/[✓✔]/g,'正确')
+    .replace(/[✗✘]/g,'错误')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'') // strip emoji
+    .replace(/\s+/g,' ')
+    .trim();
+}
+
+/* split long text into sentence chunks so speech doesn't cut off */
+function chunkText(text){
+  const clean = verbalize(text);
+  // split keeping the delimiter (no lookbehind, works on all browsers)
+  const parts = clean.split(/([。！？；])/).reduce((acc, cur, i)=>{
+    if(i%2===0) acc.push(cur); else acc[acc.length-1]+=cur;
+    return acc;
+  }, []).filter(s=>s.trim());
+  const chunks=[];
+  let buf='';
+  for(const p of parts){
+    buf += p;
+    if(buf.length>=40){ chunks.push(buf); buf=''; }
+  }
+  if(buf.trim()) chunks.push(buf);
+  return chunks.length?chunks:[clean];
+}
+
+/* speak a chunk, then advance the queue */
+function speakChunk(){
+  if(VOICE.queue.length===0){
+    VOICE.speaking=false;
+    setSpeakingVisual(false);
+    return;
+  }
+  try {
+    const text = VOICE.queue.shift();
+    const u = new SpeechSynthesisUtterance(text);
+    if(VOICE.chosen){
+      u.voice = VOICE.chosen;
+      u.lang = VOICE.chosen.lang || 'zh-CN';
+    } else {
+      u.lang = 'zh-CN';
+    }
+    u.rate = 0.96;   // slightly slower than default for clarity & warmth
+    u.pitch = 1.02;  // touch higher for a gentle, pleasant tone
+    u.volume = 1;
+    u.onend = ()=> { if(VOICE.enabled) speakChunk(); };
+    u.onerror = ()=> { if(VOICE.enabled) speakChunk(); };
+    VOICE.synth.speak(u);
+  } catch(e){ console.warn('朗读出错:', e); VOICE.speaking=false; setSpeakingVisual(false); }
+}
+
+/* public: speak arbitrary text (respects master switch) */
+function speak(text){
+  if(!VOICE.enabled) { toggleVoice(()=> speak(text)); return; }
+  stopSpeak();
+  VOICE.queue = chunkText(text);
+  VOICE.speaking = true;
+  setSpeakingVisual(true);
+  speakChunk();
+}
+
+/* speak a module's curated script; toggle off if reading same module again */
+function speakModule(mid, btn){
+  btn = btn || null;
+  if(VOICE.currentBtn === btn && VOICE.speaking){
+    stopSpeak();
+    return;
+  }
+  // reset previous button visual
+  document.querySelectorAll('.read-btn.reading').forEach(b=>b.classList.remove('reading'));
+  VOICE.currentBtn = btn;
+  const text = VOICE.scripts[mid] || '';
+  if(!text) return;
+  if(!VOICE.enabled){
+    toggleVoice(()=>{ if(btn){btn.classList.add('reading');} speakModuleText(mid,btn); });
+    return;
+  }
+  speakModuleText(mid, btn);
+}
+function speakModuleText(mid, btn){
+  if(btn) btn.classList.add('reading');
+  const text = VOICE.scripts[mid];
+  stopSpeak(true);
+  VOICE.queue = chunkText(text);
+  VOICE.speaking = true;
+  VOICE.currentBtn = btn;
+  setSpeakingVisual(true);
+  speakChunk();
+  // clear button highlight when done
+  const checkDone = setInterval(()=>{
+    if(!VOICE.speaking){ if(btn) btn.classList.remove('reading'); clearInterval(checkDone); }
+  }, 300);
+}
+
+function stopSpeak(silent){
+  VOICE.synth.cancel();
+  VOICE.queue=[];
+  VOICE.speaking=false;
+  if(!silent) setSpeakingVisual(false);
+}
+
+/* master toggle */
+function toggleVoice(after){
+  VOICE.enabled = !VOICE.enabled;
+  const btn = document.getElementById('voiceToggle');
+  const label = document.getElementById('voiceLabel');
+  if(VOICE.enabled){
+    btn.classList.add('on');
+    label.textContent = '朗读 开';
+    // a tiny confirmation chime via speech
+    if(!VOICE.voices.length) loadVoices();
+    const u = new SpeechSynthesisUtterance('朗读已开启');
+    if(VOICE.chosen){ u.voice=VOICE.chosen; u.lang=VOICE.chosen.lang||'zh-CN'; }
+    else u.lang='zh-CN';
+    u.rate=1.0; u.pitch=1.05;
+    VOICE.synth.speak(u);
+    if(after) setTimeout(after, 700);
+  } else {
+    btn.classList.remove('on','speaking');
+    label.textContent = '朗读 关';
+    stopSpeak();
+    document.querySelectorAll('.read-btn.reading').forEach(b=>b.classList.remove('reading'));
+  }
+}
+
+/* reflect speaking state on master toggle visual */
+function setSpeakingVisual(on){
+  const btn = document.getElementById('voiceToggle');
+  if(!btn) return;
+  if(on) btn.classList.add('speaking');
+  else btn.classList.remove('speaking');
+}
+
+/* wire the master button */
+document.getElementById('voiceToggle').addEventListener('click', ()=> toggleVoice());
+
+/* stop speech if user navigates away */
+window.addEventListener('beforeunload', ()=>{ try{VOICE.synth.cancel();}catch(e){} });
+
+/* ---------- Nav days ---------- */
+(function renderNav(){
+  const nav = document.getElementById('navDays');
+  nav.innerHTML = DAYS.map(d=>{
+    const done = state.completedDays.includes(d.id);
+    const cls = d.status==='current' ? 'current' : (d.status==='locked' && !done ? 'locked':'');
+    return `<button class="day ${cls}" data-day="${d.id}" ${cls==='locked'?'disabled':''}>Day ${d.id}</button>`;
+  }).join('');
+  nav.querySelectorAll('.day').forEach(b=>{
+    b.onclick = ()=>{
+      const id = +b.dataset.day;
+      if(id===1) location.reload();
+      else if(state.completedDays.includes(id)) location.href = `day${id}.html`;
+      else alert('先完成前面的天数，才能解锁哦～');
+    };
+  });
+})();
+
+/* ---------- Progress rail ---------- */
+const RAIL = [
+  {id:'m0', label:'开场'},
+  {id:'m1', label:'① 概念'},
+  {id:'m2', label:'② 三大特性'},
+  {id:'m3', label:'③ 属于'},
+  {id:'m4', label:'④ 表示法'},
+  {id:'m5', label:'⑤ 相等'},
+  {id:'m6', label:'脑图'},
+  {id:'m7', label:'测试'},
+  {id:'m8', label:'错题集'},
+];
+(function renderRail(){
+  const rail = document.getElementById('rail');
+  rail.innerHTML = RAIL.map((r,i)=>`
+    <span class="rail-item" data-id="${r.id}"><span class="dot"></span>${r.label}</span>
+    ${i<RAIL.length-1?'<span class="rail-sep">›</span>':''}
+  `).join('');
+  rail.querySelectorAll('.rail-item').forEach(it=>{
+    it.onclick = ()=> document.getElementById(it.dataset.id).scrollIntoView({behavior:'smooth',block:'start'});
+  });
+})();
+
+/* update rail done states based on quiz progress */
+function refreshRail(){
+  const done = Object.keys(state.day1Quiz).length;
+  document.querySelectorAll('.rail-item').forEach(it=>{
+    it.classList.remove('active','done');
+    if(it.dataset.id==='m8' && state.errors.length) it.classList.add('done');
+    if(it.dataset.id==='m7' && done>0) it.classList.add('done');
+    [ 'm1','m2','m3','m4','m5'].forEach(m=>{
+      if(it.dataset.id===m && state.day1Modules[m]) it.classList.add('done');
+    });
+  });
+}
+
+/* scroll spy */
+const sections = document.querySelectorAll('section.module, .hero');
+window.addEventListener('scroll', ()=>{
+  const y = window.scrollY + 140;
+  let cur = RAIL[0].id;
+  sections.forEach(s=>{ if(s.offsetTop<=y) cur = s.id||'hero'; });
+  document.querySelectorAll('.rail-item').forEach(it=>{
+    it.classList.toggle('active', it.dataset.id===cur);
+  });
+});
+
+/* ---------- Reveal on scroll ---------- */
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); });
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* =========================================================================
+   ANIMATIONS (Canvas)
+   ========================================================================= */
+
+/* helpers */
+function getCtx(id){
+  const c = document.getElementById(id);
+  const dpr = window.devicePixelRatio||1;
+  const r = c.getBoundingClientRect();
+  c.width = r.width*dpr; c.height = r.height*dpr;
+  const ctx = c.getContext('2d'); ctx.scale(dpr,dpr);
+  return {ctx,w:r.width,h:r.height};
+}
+
+/* ----- Intro animation: objects gather into a set ----- */
+let introAnim=null;
+function resetIntro(){
+  if(introAnim) cancelAnimationFrame(introAnim);
+  const {ctx,w,h} = getCtx('introCanvas');
+  ctx.clearRect(0,0,w,h);
+  drawIntroInit(ctx,w,h);
+}
+const FRUITS = [{e:'🍎',c:'#ff6b6b'},{e:'🍊',c:'#ffa94d'},{e:'🍌',c:'#ffe066'},{e:'🍇',c:'#b197fc'}];
+function drawIntroInit(ctx,w,h){
+  ctx.fillStyle='#0a1120'; ctx.fillRect(0,0,w,h);
+  // scattered fruits
+  FRUITS.forEach((f,i)=>{
+    const x = 40 + (i%4)*(w-80)/3 + (Math.random()*30-15);
+    const y = h/2 + Math.sin(i)*30;
+    ctx.font='40px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(f.e, x, y);
+  });
+}
+window.addEventListener('load', ()=> resetIntro());
+
+function playIntro(){
+  if(introAnim) cancelAnimationFrame(introAnim);
+  const {ctx,w,h} = getCtx('introCanvas');
+  const cx=w/2, cy=h/2, R=Math.min(w,h)/2-30;
+  // particle states
+  const parts = FRUITS.map((f,i)=>({
+    e:f.e,
+    x: 40 + (i%4)*(w-80)/3 + (Math.random()*30-15),
+    y: h/2 + Math.sin(i)*30,
+    tx: cx + Math.cos(i/4*Math.PI*2 - Math.PI/2)* (R-10),
+    ty: cy + Math.sin(i/4*Math.PI*2 - Math.PI/2)* (R-10),
+  }));
+  let t=0; const dur=70;
+  function frame(){
+    t++;
+    ctx.fillStyle='rgba(10,17,32,0.25)'; ctx.fillRect(0,0,w,h);
+    // draw forming ellipse
+    const p = Math.min(1, t/dur);
+    ctx.strokeStyle = `rgba(74,216,255,${0.15+0.6*p})`;
+    ctx.lineWidth=2;
+    ctx.beginPath(); ctx.ellipse(cx,cy, R*p, R*p*0.7, 0,0,Math.PI*2); ctx.stroke();
+    ctx.setLineDash([6,6]); ctx.beginPath(); ctx.ellipse(cx,cy,R*p,R*p*0.7,0,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+    // label
+    if(p>0.6){
+      ctx.fillStyle=`rgba(255,255,255,${(p-0.6)/0.4})`;
+      ctx.font='bold 14px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('A = { 🍎, 🍊, 🍌, 🍇 }', cx, cy);
+    }
+    // move parts
+    parts.forEach(pt=>{
+      pt.x += (pt.tx-pt.x)*0.08;
+      pt.y += (pt.ty-pt.y)*0.08;
+      ctx.font='36px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(pt.e, pt.x, pt.y);
+    });
+    if(t<dur){ introAnim=requestAnimationFrame(frame); }
+    else { markModule('m0'); }
+  }
+  frame();
+}
+
+/* ----- Properties animation ----- */
+let propAnim=null;
+const PROP_TEXT = {
+  '确定性': `<h3>确定性 <span class="tag">判断标准唯一</span></h3>
+    <p>问：「个子高的同学」能组成集合吗？—— 不能！因为「高」没有明确标准，1.70m 算不算？无法判断。</p>
+    <p>但「身高超过 1.75m 的同学」可以 ✅，因为有明确的判断条件。</p>`,
+  '互异性': `<h3>互异性 <span class="tag">不重复</span></h3>
+    <p>同一个元素在集合中只出现一次。即使你写 {1,1,2}，它其实就是 {1,2}。</p>
+    <p>这点在做「求参数」题时极重要：保证列出的元素两两不同。</p>`,
+  '无序性': `<h3>无序性 <span class="tag">不排队</span></h3>
+    <p>{1,2,3}、{3,2,1}、{2,1,3} 都是同一个集合。</p>
+    <p>判断两个集合是否相等，只看元素是否相同，不管顺序。</p>`,
+};
+function playProp(type){
+  if(propAnim) cancelAnimationFrame(propAnim);
+  document.getElementById('propText').innerHTML = PROP_TEXT[type];
+  const {ctx,w,h} = getCtx('propCanvas');
+  const cx=w/2, cy=h/2;
+  let t=0;
+  function frame(){
+    t++;
+    ctx.fillStyle='#0a1120'; ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle='rgba(74,216,255,.4)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.ellipse(cx,cy,90,55,0,0,Math.PI*2); ctx.stroke();
+    ctx.font='14px sans-serif'; ctx.fillStyle='var(--accent)'; ctx.textAlign='center';
+    ctx.fillText('A', cx, cy-70);
+
+    if(type==='确定性'){
+      // two candidate elements: one clearly in, one ambiguous
+      const items=[{e:'1.78m同学', ok:true},{e:'「高个子」', ok:false}];
+      items.forEach((it,i)=>{
+        const x = cx + (i===0?-60:60);
+        const settle = Math.min(1, t/40);
+        const px = x + (it.ok? (cx-x)*settle*0.0 : (cx-x)*0);
+        const py = cy + Math.sin(t*0.1+i)*6*(1-settle);
+        ctx.font='13px sans-serif'; ctx.textAlign='center';
+        if(it.ok){
+          ctx.fillStyle = t>40?'#4ade80':'#fff';
+          ctx.fillText(it.e, cx-50, cy);
+          if(t>40){ ctx.fillStyle='#4ade80'; ctx.font='11px sans-serif'; ctx.fillText('∈ A ✓', cx-50, cy+20); }
+        } else {
+          ctx.fillStyle='#ff6b6b';
+          ctx.fillText(it.e+'  ？无法判断', cx+70, cy);
+          ctx.font='11px sans-serif';
+          ctx.fillText('∉ A（不能构成集合）', cx+70, cy+20);
+        }
+      });
+    } else if(type==='互异性'){
+      // show {1,1,2} -> {1,2}
+      const dup = [1,1,2];
+      dup.forEach((n,i)=>{
+        const x = cx-60 + i*50;
+        const y = cy;
+        const isDup = i===1;
+        const fade = isDup ? Math.max(0,1-t/40) : 1;
+        ctx.globalAlpha=fade;
+        ctx.fillStyle = isDup? '#ff6b6b':'#4ade80';
+        ctx.font='24px serif'; ctx.textAlign='center';
+        ctx.fillText(n, x, y);
+        ctx.globalAlpha=1;
+      });
+      if(t>40){
+        ctx.fillStyle='#ffd166'; ctx.font='12px sans-serif';
+        ctx.fillText('= { 1, 2 }', cx+90, cy);
+      }
+    } else if(type==='无序性'){
+      const orders=[[1,2,3],[3,1,2],[2,3,1]];
+      orders.forEach((arr,i)=>{
+        const y = cy-40+i*40;
+        const reveal = Math.min(1, Math.max(0,(t-i*15)/25));
+        ctx.globalAlpha=reveal;
+        ctx.font='20px serif'; ctx.textAlign='center';
+        ctx.fillStyle='#7c5cff';
+        ctx.fillText('{ '+arr.join(', ')+' }', cx, y);
+        if(i===orders.length-1 && reveal===1){
+          ctx.fillStyle='#4ade80'; ctx.font='11px sans-serif';
+          ctx.fillText('都是同一个集合 ✓', cx, y+22);
+        }
+        ctx.globalAlpha=1;
+      });
+    }
+    if(t<90){ propAnim=requestAnimationFrame(frame); }
+    else markModule('m2');
+  }
+  frame();
+}
+
+/* ----- Representation animation ----- */
+let repAnim=null;
+function playRep(type){
+  if(repAnim) cancelAnimationFrame(repAnim);
+  const {ctx,w,h} = getCtx('repCanvas');
+  let t=0;
+  function frame(){
+    t++;
+    ctx.fillStyle='#0a1120'; ctx.fillRect(0,0,w,h);
+    const cx=w/2, cy=h/2;
+    ctx.strokeStyle='rgba(74,216,255,.35)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.ellipse(cx,cy,110,60,0,0,Math.PI*2); ctx.stroke();
+    ctx.fillStyle='#4ad8ff'; ctx.font='13px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('A', cx, cy-75);
+
+    if(type==='列举'){
+      // finite elements pop in one by one
+      const elems=[2,4,6,8];
+      elems.forEach((n,i)=>{
+        const reveal=Math.min(1,Math.max(0,(t-i*18)/20));
+        if(reveal<=0) return;
+        ctx.globalAlpha=reveal;
+        ctx.font='22px serif'; ctx.fillStyle='#ffd166';
+        ctx.fillText(n, cx-60+i*40, cy);
+        ctx.globalAlpha=1;
+      });
+      if(t> elems.length*18+20){
+        ctx.fillStyle='#4ade80'; ctx.font='13px sans-serif';
+        ctx.fillText('A = { 2, 4, 6, 8 }（列举法：有限个，逐个写出）', cx, cy+45);
+      }
+    } else { // 描述
+      const p=Math.min(1,t/40);
+      ctx.globalAlpha=p;
+      ctx.fillStyle='#fff'; ctx.font='18px serif';
+      ctx.fillText('{ x ∈ ℤ', cx-60, cy-5);
+      ctx.fillStyle='#7c5cff'; ctx.fillText('│', cx-5, cy-5);
+      ctx.fillStyle='#fff'; ctx.fillText('0 < x < 5 }', cx+55, cy-5);
+      ctx.globalAlpha=1;
+      if(t>50){
+        ctx.fillStyle='#4ade80'; ctx.font='13px sans-serif';
+        ctx.fillText('描述法：{ 代表元素 │ 条件 }', cx, cy+35);
+      }
+      // show it equals the listed set
+      if(t>80){
+        ctx.fillStyle='#ffd166'; ctx.font='14px serif';
+        ctx.fillText('= { 1, 2, 3, 4 }', cx, cy+60);
+      }
+    }
+    if(t<110){ repAnim=requestAnimationFrame(frame); }
+    else markModule('m4');
+  }
+  frame();
+}
+
+/* =========================================================================
+   INTERACTIVE MINI-QUIZZES (in concept modules)
+   ========================================================================= */
+
+/* ---- m1: judge whether it's a set ---- */
+const JUDGE = [
+  {q:'大于2且小于5的整数', a:true},
+  {q:'班里长得帅的同学', a:false},
+  {q:'方程 x²−4=0 的所有实数解', a:true},
+  {q:'接近于0的数', a:false},
+];
+(function renderJudge(){
+  const box=document.getElementById('judgeChoices');
+  box.innerHTML = JUDGE.map((j,i)=>`
+    <div class="choice" data-i="${i}" data-a="${j.a}">
+      <div style="font-weight:600">${j.q}</div>
+      <div style="font-size:.8rem;color:var(--muted);margin-top:4px">能构成集合吗？点击判断</div>
+    </div>`).join('');
+  let answered=0;
+  box.querySelectorAll('.choice').forEach(ch=>{
+    ch.onclick=()=>{
+      if(ch.classList.contains('disabled')) return;
+      const correct = ch.dataset.a==='true';
+      ch.classList.add('correct');
+      ch.querySelector('div:last-child').innerHTML = correct?'✅ 能构成集合':'❌ 不能构成集合（标准不明确）';
+      ch.classList.add('disabled');
+      answered++;
+      const fb=document.getElementById('judgeFb');
+      fb.className='feedback ok'; fb.textContent='好眼力！关键看「能否明确判断一个对象属不属于」。';
+      if(answered===JUDGE.length) markModule('m1');
+    };
+  });
+})();
+
+/* ---- m3: belong quiz ---- */
+const BELONG = [
+  {q:'3', set:'A={1,3,5}', ans:'∈'},
+  {q:'2', set:'A={1,3,5}', ans:'∉'},
+  {q:'5', set:'A={1,3,5}', ans:'∈'},
+];
+(function renderBelong(){
+  const box=document.getElementById('belongQuiz');
+  box.innerHTML = BELONG.map((b,i)=>`
+    <div style="margin:10px 0;padding:10px;border:1px solid var(--border);border-radius:10px">
+      <span>${b.q}　<span class="fill"></span></span>
+      <span style="display:inline-flex;gap:8px;margin-left:10px">
+        <button class="btn btn-ghost" style="padding:6px 16px" data-i="${i}" data-v="∈">∈ 属于</button>
+        <button class="btn btn-ghost" style="padding:6px 16px" data-i="${i}" data-v="∉">∉ 不属于</button>
+      </span>
+      <span class="feedback" id="bf-${i}" style="display:inline-block;margin-left:10px"></span>
+    </div>`).join('');
+  let done=0;
+  box.querySelectorAll('button').forEach(btn=>{
+    btn.onclick=()=>{
+      const i=+btn.dataset.i;
+      const ok = btn.dataset.v===BELONG[i].ans;
+      const fb=document.getElementById('bf-'+i);
+      if(ok){ fb.className='feedback ok'; fb.textContent='✓ 正确'; done++; }
+      else { fb.className='feedback no'; fb.textContent='✗ 再想想'; }
+      if(done===BELONG.length) markModule('m3');
+    };
+  });
+})();
+
+/* ---- m5: equality guided ---- */
+const EQ = [
+  {q:'若 a=2，则 a²−1 = ?', opts:['1','3','4'], ans:1},
+  {q:'为使集合 {a, a²−1} 有意义（元素互异），a 不能等于？', opts:['1','0','±1'], ans:0},
+];
+(function renderEq(){
+  const box=document.getElementById('eqChoices');
+  box.innerHTML = EQ.map((e,i)=>`
+    <div class="choice-block" data-i="${i}" style="flex:1 1 100%;margin-bottom:8px">
+      <div style="margin-bottom:8px">${e.q}</div>
+      <div style="display:flex;gap:8px">
+        ${e.opts.map((o,j)=>`<button class="btn btn-ghost" style="padding:8px 14px" data-i="${i}" data-j="${j}">${o}</button>`).join('')}
+      </div>
+      <div class="feedback" id="ef-${i}" style="margin-top:6px"></div>
+    </div>`).join('');
+  let done=0;
+  box.querySelectorAll('button').forEach(btn=>{
+    btn.onclick=()=>{
+      const i=+btn.dataset.i, j=+btn.dataset.j;
+      const ok = j===EQ[i].ans;
+      const fb=document.getElementById('ef-'+i);
+      if(ok){
+        fb.className='feedback ok';
+        fb.textContent = i===0 ? '✓ a²−1 = 2²−1 = 3，所以 A={2,3}' : '✓ 当 a=1 时 a²−1=0≠1，但 a=0 时 a²−1=−1≠0；注意真正使两元素相等的 a 满足 a=a²−1';
+        done++;
+      } else {
+        fb.className='feedback no'; fb.textContent='✗ 再算算';
+      }
+      if(done===EQ.length) markModule('m5');
+    };
+  });
+})();
+
+/* =========================================================================
+   KNOWLEDGE MINDMAP (SVG)
+   ========================================================================= */
+(function drawMindmap(){
+  const svg=document.getElementById('mindmap');
+  const cx=420, cy=160;
+  const nodes=[
+    {t:'集合的概念与表示', x:cx, y:cy, c:'#4ad8ff', main:true},
+    {t:'集合与元素', x:160, y:50, c:'#7c5cff'},
+    {t:'元素三特性', x:160, y:160, c:'#ffd166'},
+    {t:'∈ / ∉', x:160, y:270, c:'#4ade80'},
+    {t:'列举法', x:680, y:60, c:'#ff77c6'},
+    {t:'描述法', x:680, y:160, c:'#ff77c6'},
+    {t:'集合相等', x:680, y:260, c:'#ff6b6b'},
+  ];
+  // lines
+  let html='';
+  nodes.slice(1).forEach(n=>{
+    html+=`<line x1="${cx}" y1="${cy}" x2="${n.x}" y2="${n.y}" stroke="${n.c}" stroke-width="1.5" opacity="0.4"/>`;
+  });
+  // nodes
+  nodes.forEach(n=>{
+    const r = n.main?44:34;
+    html+=`<circle cx="${n.x}" cy="${n.y}" r="${r}" fill="${n.c}22" stroke="${n.c}" stroke-width="2"/>`;
+    html+=`<text x="${n.x}" y="${n.y+4}" text-anchor="middle" fill="#fff" font-size="${n.main?14:12}" font-weight="${n.main?700:500}">${n.t}</text>`;
+  });
+  // sub labels for 三特性
+  ['确定性','互异性','无序性'].forEach((s,i)=>{
+    html+=`<text x="${10}" y="${120+i*40}" fill="#ffd166" font-size="11">• ${s}</text>`;
+  });
+  svg.innerHTML=html;
+})();
+
+/* =========================================================================
+   QUIZ — 10 questions, multiple types
+   ========================================================================= */
+const QUIZ = [
+  {
+    id:'q1', type:'判断题', stem:'下列各组对象能构成集合的是（判断对错）：「方程 x²=4 的所有实数根」',
+    kind:'judge', answer:'对',
+    explain:'方程 x²=4 的实数根是 x=±2，是确定的、不同的对象，能构成集合 {−2, 2}。'
+  },
+  {
+    id:'q2', type:'判断题', stem:'「班上成绩优秀的同学」能构成集合吗？（判断对错）',
+    kind:'judge', answer:'错',
+    explain:'「优秀」没有明确标准，无法判断某个同学是否属于，违反<b>确定性</b>，不能构成集合。'
+  },
+  {
+    id:'q3', type:'单选题', stem:'下列说法正确的是',
+    kind:'single', opts:[
+      'A. 集合 {1,1,2} 有3个元素',
+      'B. {1,2} 与 {2,1} 是不同的集合',
+      'C. 某班全体同学能构成集合',
+      'D. 「很小的正整数」能构成集合'
+    ], answer:2,
+    explain:'A 错（互异性，{1,1,2}={1,2}，2个元素）；B 错（无序性，{1,2}={2,1}）；C 正确（同学是确定对象）；D 错（「很小」无明确标准）。'
+  },
+  {
+    id:'q4', type:'单选题', stem:'用描述法表示「大于1且小于5的实数」的集合，正确的是',
+    kind:'single', opts:[
+      'A. { x | 1 < x < 5 }',
+      'B. { x ∈ ℝ | 1 < x < 5 }',
+      'C. { 1, 2, 3, 4, 5 }',
+      'D. (1, 5)'
+    ], answer:1,
+    explain:'描述法标准格式 { 代表元素及其范围 │ 条件 }。B 写明 x∈ℝ 且 1<x<5，最规范。A 缺范围；C 是列举法且含整数，不是实数；D 是区间写法（后续才学）。'
+  },
+  {
+    id:'q5', type:'多选题', stem:'下列集合中，与 {1, 2, 3} 表示同一个集合的有（多选）',
+    kind:'multi', opts:[
+      'A. {3, 2, 1}',
+      'B. {1, 2, 2, 3}',
+      'C. { x∈ℤ | 0<x<4 }',
+      'D. {1, 2, 3, 4}'
+    ], answer:[0,1,2],
+    explain:'集合相等只看元素是否相同。A（无序性）✓；B（互异性去重后={1,2,3}）✓；C（0<x<4的整数={1,2,3}）✓；D 多了元素4，不相等。'
+  },
+  {
+    id:'q6', type:'填空题', stem:'设 A = {2, 4, 6, 8}，则 6 __ A，5 __ A（填 ∈ 或 ∉）。',
+    kind:'fill', answer:'∈, ∉',
+    explain:'6 是 A 的元素，6∈A；5 不是 A 的元素，5∉A。'
+  },
+  {
+    id:'q7', type:'填空题', stem:'用列举法表示「大于−3且小于2的所有整数」的集合 = { __ }。',
+    kind:'fill', answer:'-2, -1, 0, 1',
+    explain:'−3<x<2 的整数有 −2, −1, 0, 1。注意不含 −3 和 2。答案写成 {−2,−1,0,1}。'
+  },
+  {
+    id:'q8', type:'填空题', stem:'集合 {a, a²}（a∈ℝ）中，为使元素互异，a 的取值不能等于 __ 。',
+    kind:'fill', answer:'0, 1',
+    explain:'由互异性 a≠a²，即 a²−a≠0，a(a−1)≠0，所以 a≠0 且 a≠1。（当 a=0 时 {0,0}={0}；a=1 时 {1,1}={1}，均退化）'
+  },
+  {
+    id:'q9', type:'单选题', stem:'已知集合 A = {x | x=2k, k∈ℤ}，下列属于 A 的是',
+    kind:'single', opts:['A. 3','B. 5','C. −4','D. 1/2'], answer:2,
+    explain:'A 是所有偶数集（x=2k, k∈ℤ）。只有 −4=2×(−2) 是偶数，∈A。3、5、1/2 都不是偶数。'
+  },
+  {
+    id:'q10', type:'解答题', stem:'已知集合 A = {a, a−b, 1}（a,b∈ℝ）。若 a=0，写出集合 A；并说明为使 A 中元素互异，b 应满足什么条件？',
+    kind:'text', answer:'A={0, −b, 1}；b≠0 且 b≠1',
+    explain:'当 a=0 时，A = {0, 0−b, 1} = {0, −b, 1}。由互异性，三个元素须互不相同：0≠−b（即 b≠0），0≠1（恒成立），−b≠1（即 b≠1）。故 b≠0 且 b≠1。'
+  },
+];
+
+const TYPE_COLOR = {
+  '判断题':'#ff77c6','单选题':'#4ad8ff','多选题':'#7c5cff','填空题':'#ffd166','解答题':'#4ade80'
+};
+
+function renderQuiz(){
+  const area=document.getElementById('quizArea');
+  area.innerHTML = QUIZ.map(q=>{
+    let body='';
+    if(q.kind==='judge'){
+      body=`<div class="qopts">
+        <div class="qopt" data-q="${q.id}" data-v="对"><span class="key">✓</span>对</div>
+        <div class="qopt" data-q="${q.id}" data-v="错"><span class="key">✗</span>错</div>
+      </div>`;
+    } else if(q.kind==='single'||q.kind==='multi'){
+      body=`<div class="qopts">${q.opts.map((o,i)=>`
+        <div class="qopt" data-q="${q.id}" data-i="${i}"><span class="key">${String.fromCharCode(65+i)}</span>${o.replace(/^[A-D]\.\s*/,'')}</div>
+      `).join('')}</div>`;
+    } else if(q.kind==='fill'){
+      body=`<input class="answer-input" data-q="${q.id}" placeholder="输入答案（多个用逗号隔开）" />`;
+    } else if(q.kind==='text'){
+      body=`<textarea class="answer-input" data-q="${q.id}" rows="3" placeholder="写出你的解答过程…" style="resize:vertical;font-family:inherit"></textarea>`;
+    }
+    return `<div class="qcard" id="card-${q.id}">
+      <div class="qhead">
+        <div class="qstem">${q.stem}</div>
+        <span class="qtype" style="background:${TYPE_COLOR[q.type]}22;color:${TYPE_COLOR[q.type]};border-color:${TYPE_COLOR[q.type]}55">${q.type}</span>
+      </div>
+      ${body}
+      <div class="qactions">
+        ${q.kind==='text' ? `<button class="btn btn-primary" onclick="submitText('${q.id}')">提交解答</button>` :
+          q.kind==='fill' ? `<button class="btn btn-primary" onclick="submitFill('${q.id}')">提交</button>` :
+          `<span class="qstatus">点击选项作答</span>`}
+        <button class="btn btn-ghost" onclick="toggleExplain('${q.id}')">看解析</button>
+      </div>
+      <div class="qexplain" id="exp-${q.id}"><b>解析：</b>${q.explain}</div>
+    </div>`;
+  }).join('');
+
+  // bind option clicks
+  area.querySelectorAll('.qopt').forEach(opt=>{
+    opt.onclick=()=>{
+      const qid=opt.dataset.q;
+      if(state.day1Quiz[qid]) return; // already answered
+      const q=QUIZ.find(x=>x.id===qid);
+      let chosen;
+      if(q.kind==='judge'){
+        chosen=opt.dataset.v;
+        document.querySelectorAll(`.qopt[data-q="${qid}"]`).forEach(o=>o.classList.remove('chosen'));
+        opt.classList.add('chosen');
+        gradeOption(qid, opt, chosen===q.answer, chosen, q.answer);
+      } else if(q.kind==='single'){
+        chosen=+opt.dataset.i;
+        document.querySelectorAll(`.qopt[data-q="${qid}"]`).forEach(o=>o.classList.remove('chosen'));
+        opt.classList.add('chosen');
+        gradeOption(qid, opt, chosen===q.answer, String.fromCharCode(65+chosen), q.answer);
+      } else if(q.kind==='multi'){
+        opt.classList.toggle('chosen');
+        const sel=[...document.querySelectorAll(`.qopt[data-q="${qid}"].chosen`)].map(o=>+o.dataset.i);
+        // update status
+        const statusBtn=opt.closest('.qcard').querySelector('.qstatus');
+        if(statusBtn){ statusBtn.textContent = sel.length? `已选 ${sel.length} 项` : '点击选项作答'; }
+        // confirm button
+        if(!document.getElementById('confirm-'+qid)){
+          const btn=document.createElement('button');
+          btn.className='btn btn-primary'; btn.id='confirm-'+qid; btn.textContent='确认提交';
+          btn.onclick=()=>gradeMulti(qid);
+          opt.closest('.qcard').querySelector('.qactions').insertBefore(btn, opt.closest('.qcard').querySelector('.qactions').querySelector('.btn-ghost'));
+        }
+      }
+    };
+  });
+  updateScore();
+}
+
+function gradeOption(qid, optEl, correct, yourAns, correctAns){
+  const q=QUIZ.find(x=>x.id===qid);
+  const card=document.getElementById('card-'+qid);
+  if(q.kind==='single'){
+    // reveal correct & wrong
+    document.querySelectorAll(`.qopt[data-q="${qid}"]`).forEach(o=>{
+      const idx=+o.dataset.i;
+      o.classList.add('disabled');
+      if(idx===q.answer) o.classList.add('reveal-correct');
+      else if(o.classList.contains('chosen') && idx!==q.answer) o.classList.add('reveal-wrong');
+    });
+  } else { // judge
+    document.querySelectorAll(`.qopt[data-q="${qid}"]`).forEach(o=>o.classList.add('disabled'));
+    optEl.classList.add(correct?'reveal-correct':'reveal-wrong');
+  }
+  card.classList.add(correct?'correct':'wrong');
+  recordAnswer(qid, correct, yourAns, correctAns, q);
+  toggleExplain(qid, true);
+  updateScore();
+}
+
+function gradeMulti(qid){
+  if(state.day1Quiz[qid]) return;
+  const q=QUIZ.find(x=>x.id===qid);
+  const sel=[...document.querySelectorAll(`.qopt[data-q="${qid}"].chosen`)].map(o=>+o.dataset.i).sort();
+  const correct = JSON.stringify(sel)===JSON.stringify([...q.answer].sort());
+  const yourAns = sel.map(i=>String.fromCharCode(65+i)).join('');
+  const correctAns = q.answer.map(i=>String.fromCharCode(65+i)).join('');
+  document.querySelectorAll(`.qopt[data-q="${qid}"]`).forEach(o=>{
+    const idx=+o.dataset.i;
+    o.classList.add('disabled');
+    if(q.answer.includes(idx)) o.classList.add('reveal-correct');
+    else if(o.classList.contains('chosen')) o.classList.add('reveal-wrong');
+  });
+  const card=document.getElementById('card-'+qid);
+  card.classList.add(correct?'correct':'wrong');
+  recordAnswer(qid, correct, yourAns, correctAns, q);
+  toggleExplain(qid, true);
+  updateScore();
+}
+
+function submitFill(qid){
+  if(state.day1Quiz[qid]) return;
+  const q=QUIZ.find(x=>x.id===qid);
+  const input=document.querySelector(`.answer-input[data-q="${qid}"]`);
+  const raw=(input.value||'').trim();
+  if(!raw){ flashInput(input); return; }
+  const norm=s=>s.replace(/[，,、\s{}]/g,'').replace(/[（(]/g,'').replace(/[）)]/g,'').split(/[,,]/).map(x=>x.trim()).filter(Boolean).sort().join(',');
+  const correct = norm(raw)===norm(q.answer);
+  const card=document.getElementById('card-'+qid);
+  input.disabled=true;
+  card.classList.add(correct?'correct':'wrong');
+  recordAnswer(qid, correct, raw, q.answer, q);
+  toggleExplain(qid, true);
+  updateScore();
+}
+
+function submitText(qid){
+  if(state.day1Quiz[qid]) return;
+  const q=QUIZ.find(x=>x.id===qid);
+  const ta=document.querySelector(`.answer-input[data-q="${qid}"]`);
+  const raw=(ta.value||'').trim();
+  if(!raw){ flashInput(ta); return; }
+  // self-grade: show model answer, let student decide
+  const card=document.getElementById('card-'+qid);
+  ta.disabled=true;
+  // provide self-assess buttons
+  const wrap=document.createElement('div');
+  wrap.style.marginTop='10px';
+  wrap.innerHTML=`<div style="color:var(--muted);font-size:.85rem;margin-bottom:6px">参考答案：<b style="color:var(--gold)">${q.answer}</b></div>
+    <button class="btn btn-primary" id="selfok-${qid}" style="padding:6px 14px">我答对了 ✓</button>
+    <button class="btn btn-ghost" id="selfno-${qid}" style="padding:6px 14px">还需练习 ✗</button>`;
+  card.querySelector('.qactions').appendChild(wrap);
+  toggleExplain(qid,true);
+  document.getElementById('selfok-'+qid).onclick=()=>{ recordAnswer(qid,true,raw,q.answer,q); card.classList.add('correct'); updateScore(); wrap.remove(); };
+  document.getElementById('selfno-'+qid).onclick=()=>{ recordAnswer(qid,false,raw,q.answer,q); card.classList.add('wrong'); updateScore(); wrap.remove(); };
+}
+
+function flashInput(el){
+  el.style.borderColor='var(--red)';
+  setTimeout(()=>el.style.borderColor='',800);
+}
+
+function toggleExplain(qid, forceShow){
+  const el=document.getElementById('exp-'+qid);
+  if(forceShow) el.classList.add('show');
+  else el.classList.toggle('show');
+}
+
+function recordAnswer(qid, correct, yourAns, correctAns, q){
+  state.day1Quiz[qid] = correct ? 'correct':'wrong';
+  if(correct){
+    // remove from errors if previously there
+    state.errors = state.errors.filter(e=>e.qid!==qid);
+  } else {
+    // add/update error
+    state.errors = state.errors.filter(e=>e.qid!==qid);
+    state.errors.push({
+      qid, type:q.type, stem:q.stem, yourAns:String(yourAns), correctAns:String(correctAns), explain:q.explain,
+      ts: Date.now()
+    });
+  }
+  saveState(state);
+  renderErrors();
+  refreshRail();
+  checkQuizComplete();
+}
+
+function updateScore(){
+  const correct = Object.values(state.day1Quiz).filter(v=>v==='correct').length;
+  document.getElementById('scoreNow').textContent=correct;
+  document.getElementById('scoreTotal').textContent=QUIZ.length;
+  const pct=correct/QUIZ.length;
+  const stars = pct>=0.9?'★★★★★':pct>=0.7?'★★★★☆':pct>=0.5?'★★★☆☆':pct>=0.3?'★★☆☆☆':pct>0?'★☆☆☆☆':'☆☆☆☆☆';
+  document.getElementById('stars').textContent=stars;
+}
+
+function checkQuizComplete(){
+  if(Object.keys(state.day1Quiz).length>=QUIZ.length){
+    const correct=Object.values(state.day1Quiz).filter(v=>v==='correct').length;
+    document.getElementById('quizArea').style.display='none';
+    document.querySelector('.score-panel').style.display='none';
+    const done=document.getElementById('quizDone');
+    done.style.display='block';
+    document.getElementById('finalScore').innerHTML=`${correct}<small>/${QUIZ.length}</small>`;
+    const pct=correct/QUIZ.length;
+    document.getElementById('finalStars').textContent = pct>=0.9?'★★★★★':pct>=0.7?'★★★★☆':pct>=0.5?'★★★☆☆':'★★☆☆☆';
+    let msg;
+    if(pct>=0.9) msg='太棒了！集合的基础你已经牢牢掌握 🎉';
+    else if(pct>=0.7) msg='很好！再去错题集攻克薄弱点就更稳了 💪';
+    else msg='没关系，集合是高中数学的起点，多刷错题一定能拿下！';
+    document.getElementById('finalMsg').textContent=msg;
+    // mark day1 complete if score>=60%
+    if(pct>=0.6 && !state.completedDays.includes(1)){
+      state.completedDays.push(1);
+      saveState(state);
+      fireConfetti();
+      renderNextDay();
+      // unlock day 2 nav
+      renderNavDays();
+    }
+    // scroll to done
+    done.scrollIntoView({behavior:'smooth',block:'center'});
+  } else {
+    document.getElementById('quizArea').style.display='block';
+    document.querySelector('.score-panel').style.display='flex';
+    document.getElementById('quizDone').style.display='none';
+  }
+}
+
+function resetQuiz(){
+  Object.keys(state.day1Quiz).forEach(k=>{ if(k.startsWith('q')) delete state.day1Quiz[k]; });
+  saveState(state);
+  renderQuiz();
+  checkQuizComplete();
+  updateScore();
+}
+
+/* =========================================================================
+   ERROR BOOK
+   ========================================================================= */
+function renderErrors(){
+  const box=document.getElementById('errorList');
+  const btn=document.getElementById('clearErrBtn');
+  if(state.errors.length===0){
+    box.innerHTML='<div class="err-empty">暂无错题 🎉  保持这个状态！</div>';
+    btn.style.display='none';
+    return;
+  }
+  btn.style.display='inline-block';
+  box.innerHTML = state.errors.map((e,i)=>`
+    <div class="err-item">
+      <div class="err-q">[${e.type}] ${e.stem}</div>
+      <div class="err-meta">
+        <span class="tag-no">你的答案：${e.yourAns}</span>
+        <span class="tag-ok">正确答案：${e.correctAns}</span>
+      </div>
+      <div class="err-exp">${e.explain}</div>
+      <button class="btn btn-ghost" style="padding:5px 14px;margin-top:8px;font-size:.8rem" onclick="redoError('${e.qid}')">↺ 重做此题</button>
+    </div>`).join('');
+}
+
+function clearErrors(){
+  if(!confirm('确定清空所有错题吗？')) return;
+  state.errors=[]; saveState(state); renderErrors(); refreshRail();
+}
+
+function redoError(qid){
+  // remove its recorded state and re-render that card
+  delete state.day1Quiz[qid];
+  state.errors=state.errors.filter(e=>e.qid!==qid);
+  saveState(state);
+  renderErrors();
+  renderQuiz();
+  updateScore();
+  document.getElementById('card-'+qid).scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+/* =========================================================================
+   CONFETTI
+   ========================================================================= */
+function fireConfetti(){
+  const cv=document.getElementById('confetti');
+  cv.width=window.innerWidth; cv.height=window.innerHeight;
+  const ctx=cv.getContext('2d');
+  const colors=['#4ad8ff','#7c5cff','#ffd166','#4ade80','#ff77c6'];
+  const parts=Array.from({length:140},()=>({
+    x:Math.random()*cv.width, y:-20-Math.random()*200,
+    vx:(Math.random()-0.5)*3, vy:2+Math.random()*4,
+    s:4+Math.random()*6, c:colors[Math.floor(Math.random()*colors.length)],
+    r:Math.random()*Math.PI, vr:(Math.random()-0.5)*0.2
+  }));
+  let frame=0;
+  function loop(){
+    frame++;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    parts.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; p.vy+=0.05;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r);
+      ctx.fillStyle=p.c; ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.6);
+      ctx.restore();
+    });
+    if(frame<220) requestAnimationFrame(loop);
+    else ctx.clearRect(0,0,cv.width,cv.height);
+  }
+  loop();
+}
+
+/* =========================================================================
+   MODULE COMPLETION + NEXT DAY LINK
+   ========================================================================= */
+function markModule(mid){
+  if(!state.day1Modules[mid]){
+    state.day1Modules[mid]=true; saveState(state); refreshRail();
+  }
+}
+
+function renderNextDay(){
+  const wrap=document.getElementById('nextDayWrap');
+  if(state.completedDays.includes(1)){
+    wrap.innerHTML=`
+      <a class="next-day" href="day2.html">🚀 进入 Day 2：集合间的基本关系 →</a>
+      <br><a class="link-back" href="index.html">回到 Day 1 首页</a>`;
+  } else {
+    wrap.innerHTML='';
+  }
+}
+
+/* small helper to re-render nav (defined after initial render) */
+function renderNavDays(){
+  const nav=document.getElementById('navDays');
+  nav.innerHTML = DAYS.map(d=>{
+    const done=state.completedDays.includes(d.id);
+    let cls='';
+    let dis='';
+    if(d.id===1) cls='current';
+    else if(d.id===2 && done) cls='';
+    else if(d.id<=Math.max(1,...state.completedDays)+1) cls='';
+    else { cls='locked'; dis='disabled'; }
+    return `<button class="day ${cls}" data-day="${d.id}" ${dis}>Day ${d.id}</button>`;
+  }).join('');
+  nav.querySelectorAll('.day').forEach(b=>{
+    b.onclick=()=>{
+      const id=+b.dataset.day;
+      if(id===1) location.reload();
+      else if(state.completedDays.includes(id-1)) location.href=`day${id}.html`;
+      else alert('先完成前面的天数，才能解锁哦～');
+    };
+  });
+}
+
+/* =========================================================================
+   INIT
+   ========================================================================= */
+renderQuiz();
+renderErrors();
+renderNextDay();
+refreshRail();
+// if quiz already complete from a previous session, show done state
+checkQuizComplete();
+</script>
+</body>
+</html>
